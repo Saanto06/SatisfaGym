@@ -1,0 +1,3 @@
+Pon aquí las imágenes de los ejercicios (PNG cuadrado, p. ej. 512x512).
+Nombres de archivo: ver ejercicios_para_imagenes.md
+Si falta una imagen, la app muestra un icono.
