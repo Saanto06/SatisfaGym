@@ -1,6 +1,9 @@
 // Pruebas de las funciones puras. Ejecutar con:  node tests/logic.test.mjs
 import assert from 'node:assert/strict';
-import { epley, mejorRM, fmtNum, parseNum, mmss, tiempo, fmtFecha, pct, fmtPct, tipoPeso, norm, escapar } from '../js/logic.js';
+import {
+  epley, mejorRM, fmtNum, parseNum, mmss, tiempo, fmtFecha, pct, fmtPct, tipoPeso, norm, escapar,
+  hace, edad, sesionesDeEjercicio, cambioSesion, recomendacion, filtrarPorRango, puntosGrafica, fmtFechaLarga, ordenarAlternativas,
+} from '../js/logic.js';
 import { EJERCICIOS } from '../js/ejercicios.js';
 
 assert.equal(epley(24, 10), 32);
@@ -31,6 +34,52 @@ assert.equal(tipoPeso({ equipo: 'Peso corporal', grupo: 'Pecho' }).opcional, tru
 assert.equal(tipoPeso({ equipo: 'Máquina', grupo: 'Cardio' }).reps, 'Min');
 assert.equal(norm('Bíceps'), 'biceps');
 assert.equal(escapar('<a href="x">&\'</a>'), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;');
+
+
+// ---- Cuaderno ----
+const ref = new Date('2026-11-26T12:00:00');
+assert.equal(hace('2026-11-26T08:00:00', ref), 'hoy');
+assert.equal(hace('2026-11-25T23:00:00', ref), 'ayer');
+assert.equal(hace('2026-11-20T08:00:00', ref), 'hace 6 días');
+assert.equal(edad('2000-11-27', ref), 25);
+assert.equal(edad('2000-11-26', ref), 26);
+assert.equal(edad(null, ref), null);
+assert.equal(fmtFechaLarga('2026-03-05T10:00:00'), '05/03/2026');
+
+const entrenos = new Map([
+  [1, { id: 1, inicio: '2026-11-01T10:00:00', fin: '2026-11-01T11:00:00' }],
+  [2, { id: 2, inicio: '2026-11-08T10:00:00', fin: '2026-11-08T11:00:00' }],
+  [3, { id: 3, inicio: '2026-11-15T10:00:00', fin: '2026-11-15T11:00:00' }],
+  [4, { id: 4, inicio: '2026-11-22T10:00:00', fin: null }],
+]);
+const sets = [
+  { workout_id: 2, num_serie: 1, peso: 60, reps: 8 }, { workout_id: 1, num_serie: 2, peso: 60, reps: 8 },
+  { workout_id: 1, num_serie: 1, peso: 60, reps: 8 }, { workout_id: 3, num_serie: 1, peso: 60, reps: 8 },
+  { workout_id: 4, num_serie: 1, peso: 99, reps: 9 },
+];
+const ses = sesionesDeEjercicio(sets, entrenos);
+assert.deepEqual(ses.map((x) => x.id), [1, 2, 3]); // ordenadas y sin el entreno sin terminar
+assert.equal(ses[0].detalle, '60×8 · 60×8');
+assert.equal(cambioSesion(ses, 0), null);
+assert.equal(cambioSesion(ses, 1), 0);
+assert.match(recomendacion(ses), /3 sesiones sin cambios/);
+assert.equal(recomendacion(ses.slice(0, 2)), null);
+const sube = sesionesDeEjercicio([...sets, { workout_id: 3, num_serie: 2, peso: 70, reps: 8 }], entrenos);
+assert.equal(recomendacion(sube), null);
+assert.equal(filtrarPorRango(ses, 'semana', ref).length, 0);
+assert.equal(filtrarPorRango(ses, 'mes', ref).length, 3);
+assert.equal(filtrarPorRango(ses, 'todo', ref).length, 3);
+const pts = puntosGrafica([10, 20, 15]);
+assert.equal(pts.length, 3);
+assert.equal(pts[0][0], 0);
+assert.equal(pts[2][0], 330);
+assert.ok(pts[1][1] < pts[0][1], 'un valor mayor se dibuja más arriba');
+assert.deepEqual(puntosGrafica([5]).length, 1);
+const act = { nombre: 'Press con mancuernas', equipo: 'Mancuernas' };
+const alts = ordenarAlternativas([
+  { nombre: 'B', equipo: 'Mancuernas' }, { nombre: 'A', equipo: 'Mancuernas' }, { nombre: 'Z', equipo: 'Máquina' },
+], act);
+assert.deepEqual(alts.map((x) => x.nombre), ['Z', 'A', 'B']);
 
 // Datos de ejercicios
 assert.equal(EJERCICIOS.length, 102);

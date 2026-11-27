@@ -192,3 +192,40 @@ label.campo { display: block; margin-top: 14px; font-size: 12px; color: var(--ap
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
 
 [hidden] { display: none !important; }
+
+/* ---- Versión 0.2.0 ---- */
+.subtabs { display: flex; border: 1px solid var(--tinta); border-radius: 12px; overflow: hidden; margin: 8px 0; }
+.subtabs a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none; color: var(--tinta); font-weight: 600; }
+.subtabs a.on { background: var(--tinta); color: var(--papel); }
+.fila-dos { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.grande { font-size: 28px; font-weight: 700; }
+.ejes { display: flex; justify-content: space-between; font-size: 12px; color: var(--apagado); margin-top: 2px; }
+.elem-link { min-height: 44px; border-top: 1px solid var(--linea); text-decoration: none; color: var(--tinta); }
+.lista .elem.fila-rutina { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.acc { display: flex; align-items: center; gap: 4px; }
+.icono { width: 40px; height: 44px; border: 1px solid var(--linea); border-radius: 10px; background: #fff; font-size: 18px; }
+.icono[disabled] { opacity: .35; cursor: default; }
+.campo select, .campo input[type=date] {
+  display: block; width: 100%; min-height: 48px; margin-top: 4px; padding: 10px 14px; border: 1px solid var(--tinta);
+  border-radius: 12px; background: #fff; font-size: 16px;
+}
+.check { display: flex; align-items: center; gap: 10px; margin-top: 14px; min-height: 44px; font-size: 15px; }
+.check input { width: 22px; height: 22px; flex: none; }
+
+.miniaturas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.miniatura { position: relative; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--ph); }
+.miniatura img, .miniatura video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.miniatura.mas { border: 1px dashed var(--apagado); background: transparent; color: var(--apagado); font-size: 26px; }
+.miniatura .x { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border-radius: 16px; border: 0; background: rgba(27,27,26,.8); color: #fff; font-size: 18px; line-height: 1; }
+.miniatura .play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(27,27,26,.25); }
+
+#modal { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; }
+.modal-fondo { position: absolute; inset: 0; background: rgba(27,27,26,.55); }
+.modal-caja {
+  position: relative; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; background: var(--papel);
+  border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+}
+.modal-botones { display: flex; gap: 8px; margin-top: 16px; }
+.modal-botones .btn, .modal-botones .btn + .btn { margin-top: 0; }
+.img-grande { display: flex; justify-content: center; margin: 8px 0; }
+.media-grande { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 10px; background: #000; margin-top: 8px; }
