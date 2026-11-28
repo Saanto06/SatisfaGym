@@ -2,7 +2,8 @@
 import * as DB from './db.js';
 import { escapar, fmtNum } from './logic.js';
 
-export const VERSION = '0.2.0'; // cambia también VERSION en sw.js al publicar una versión nueva
+export const APP = 'SatisfaGym';
+export const VERSION = '0.3.0'; // cambia también VERSION en sw.js al publicar una versión nueva
 export const SIETE_DIAS = 7 * 24 * 3600 * 1000;
 export const esc = escapar;
 export const $ = (id) => document.getElementById(id);
@@ -17,6 +18,9 @@ export const S = {
   formW: null,
   borrador: null,           // rutina que se está creando o editando
   rango: 'mes',             // rango de la gráfica del cuaderno
+  menuDatos: false,         // desplegable de configuración de Mis datos
+  cmp: { a: 'sem0', b: 'sem1' }, // periodos que se comparan en el cuaderno
+  destello: null,           // serie recién guardada (para el destello verde)
   urls: [],                 // URLs de fotos/vídeos que hay que liberar al cambiar de pantalla
   temporizador: null,
   swNuevo: null,
@@ -31,12 +35,12 @@ export const CHECK_MINI = '<svg width="11" height="11" viewBox="0 0 24 24" fill=
 export const PESA = '<svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12"/></svg>';
 export const CANDADO = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#14432C" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 
-export function toast(msg) {
+export function toast(msg, ms = 3500) {
   const t = $('toast');
   t.textContent = msg;
   t.classList.add('visible');
   clearTimeout(toast.t);
-  toast.t = setTimeout(() => t.classList.remove('visible'), 3500);
+  toast.t = setTimeout(() => t.classList.remove('visible'), ms);
 }
 
 export const pintar = (html) => { $('app').innerHTML = html; };

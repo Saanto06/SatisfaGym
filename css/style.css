@@ -229,3 +229,33 @@ label.campo { display: block; margin-top: 14px; font-size: 12px; color: var(--ap
 .modal-botones .btn, .modal-botones .btn + .btn { margin-top: 0; }
 .img-grande { display: flex; justify-content: center; margin: 8px 0; }
 .media-grande { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 10px; background: #000; margin-top: 8px; }
+
+/* ---- Versión 0.3.0 ---- */
+.marca { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--verde-osc); }
+.lema { margin: 2px 0 0; font-size: 13px; color: var(--apagado); }
+.ayuda { margin: 0 0 8px; }
+.sugerencia { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px dashed var(--verde); font-size: 14px; }
+.sugerencia small { display: block; color: var(--apagado); font-size: 13px; margin-top: 2px; }
+
+dl.datos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 12px 0 0; }
+dl.datos dt { font-size: 12px; color: var(--apagado); }
+dl.datos dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; }
+
+.desplegable {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; margin-top: 14px; padding: 0 16px;
+  border: 1px solid var(--tinta); border-radius: 12px; background: #fff; font-size: 16px; font-weight: 700;
+}
+.menu { margin-top: 8px; background: #fff; border: 1px solid var(--linea); border-radius: 14px; overflow: hidden; }
+.menu-privacidad { padding: 4px 16px 10px; background: var(--verde-fondo); }
+.menu-privacidad .privacidad { margin-top: 8px; color: var(--verde-osc); }
+.fila-menu {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 56px; padding: 8px 16px;
+  border: 0; border-top: 1px solid var(--linea); background: transparent; text-align: left; text-decoration: none; color: var(--tinta);
+}
+.fila-menu small { display: block; color: var(--apagado); font-size: 13px; }
+.fila-menu.peligro { color: var(--rojo); }
+.fila-menu.peligro small { color: var(--rojo); }
+
+@keyframes destello { from { background: #9ED9B8; } to { background: var(--verde-fondo); } }
+.fila.hecha.nueva { animation: destello .9s ease-out; }
+@media (prefers-reduced-motion: reduce) { .fila.hecha.nueva { animation: none; } }

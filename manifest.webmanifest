@@ -1,7 +1,7 @@
 {
-  "name": "Gym",
-  "short_name": "Gym",
-  "description": "Registra tus entrenos y compárate contigo mismo.",
+  "name": "SatisfaGym",
+  "short_name": "SatisfaGym",
+  "description": "SatisfaGym: registra tus entrenos y compárate contigo mismo.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

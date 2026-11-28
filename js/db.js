@@ -91,12 +91,24 @@ async function transaccion(nombres, modo, trabajo) {
   });
 }
 
-/** Crea los ejercicios de serie que falten y actualiza los de serie existentes. */
-export async function sembrar(seed) {
+/**
+ * Crea los ejercicios de serie que falten, actualiza los de serie existentes y aplica los renombres
+ * (el ejercicio renombrado conserva su id y, por tanto, todo su historial).
+ */
+export async function sembrar(seed, renombres = []) {
   const existentes = await getAll('exercises');
   const porNombre = new Map(existentes.map((e) => [e.nombre, e]));
   await transaccion('exercises', 'readwrite', (t) => {
     const st = t.objectStore('exercises');
+    for (const [viejo, nuevo] of renombres) {
+      const e = porNombre.get(viejo);
+      if (e && !e.personalizado && !porNombre.has(nuevo)) {
+        const renombrado = { ...e, nombre: nuevo };
+        st.put(renombrado);
+        porNombre.delete(viejo);
+        porNombre.set(nuevo, renombrado);
+      }
+    }
     for (const [nombre, grupo, equipo, consejo, slug] of seed) {
       const base = { nombre, grupo, equipo, consejo, imagen: `img/ejercicios/${slug}.png`, personalizado: false };
       const ya = porNombre.get(nombre);

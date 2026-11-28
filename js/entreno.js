@@ -1,21 +1,23 @@
 // Entrenar: inicio con rutinas, entreno en curso, biblioteca, terminar y editor de rutinas.
 import * as DB from './db.js';
 import {
-  S, $, esc, toast, pintar, ir, urlDe, meta, setMeta, cargarEjercicios, entrenoEnCurso, nuevoEntreno,
+  S, $, esc, APP, toast, pintar, ir, urlDe, meta, setMeta, cargarEjercicios, entrenoEnCurso, nuevoEntreno,
   anteriorDe, ultimasSeries, img, tabbar, privacidad, modal, CHECK, CHECK_MINI, PESA, SIETE_DIAS,
 } from './estado.js';
 import {
-  SENSACIONES, MOLESTIAS, fmtNum, parseNum, mmss, tiempo, hace, tipoPeso, norm, ordenarAlternativas,
+  SENSACIONES, MOLESTIAS, fmtNum, parseNum, mmss, tiempo, hace, tipoPeso, norm, ordenarAlternativas, coincide, sugerencia,
 } from './logic.js';
+import { ping, pingDescanso } from './sonido.js';
 import { comprimirImagen, TAM_MAX_VIDEO } from './fotos.js';
 
-const EQUIPOS = ['Barra', 'Mancuernas', 'Máquina', 'Polea', 'Peso corporal', 'Banco', 'Banda', 'Cuerda', 'Rueda'];
+const EQUIPOS = ['Barra', 'Mancuernas', 'Máquina', 'Smith', 'Polea', 'Peso corporal', 'Banco', 'Banda', 'Cuerda', 'Rueda'];
+const MARCAS = ['Technogym', 'Matrix', 'Life Fitness', 'Hammer Strength', 'Panatta', 'Gymleco', 'Salter', 'Otra'];
 
 // ---- Inicio ------------------------------------------------------------------
 async function inicio() {
   S.wActual = null;
-  const [en, ocultoHasta, ultimaCopia, entrenos, rutinas] = await Promise.all([
-    entrenoEnCurso(), meta('aviso_cuenta_hasta', 0), meta('ultima_copia', 0), DB.getAll('workouts'), DB.getAll('routines'),
+  const [en, ocultoHasta, ultimaCopia, entrenos, rutinas, perfil] = await Promise.all([
+    entrenoEnCurso(), meta('aviso_cuenta_hasta', 0), meta('ultima_copia', 0), DB.getAll('workouts'), DB.getAll('routines'), meta('perfil', {}),
   ]);
   const hayHistorial = entrenos.some((w) => w.fin);
   const ultimaPor = new Map();
@@ -41,7 +43,7 @@ async function inicio() {
       }).join('')}</div>`
     : '<p class="apagado">Aún no tienes rutinas. Crea una con “+ Nueva rutina” o termina una rutina rápida y guárdala.</p>';
   pintar(`<main class="pantalla">
-    <header class="cab"><h1>Entrenar</h1><a class="btn mini" href="#/rutina/nueva">+ Nueva rutina</a></header>
+    <header class="cab"><div><p class="marca">${APP}</p><h1>${perfil.nombre ? `Hola, ${esc(perfil.nombre)}` : 'Entrenar'}</h1><p class="lema">Compárate contigo mismo</p></div><a class="btn mini" href="#/rutina/nueva">+ Nueva rutina</a></header>
     ${avisoCuenta}${avisoCopia}
     <section class="negra">
       <h2>Rutina rápida</h2>
@@ -104,7 +106,7 @@ async function entreno() {
     const hecha = hoy.find((s) => s.num_serie === n);
     const a = ant[n - 1];
     let clase = 'fila';
-    if (hecha) clase += ' hecha';
+    if (hecha) clase += n === S.destello ? ' hecha nueva' : ' hecha';
     else if (!marcada) { clase += ' actual'; marcada = true; }
     const pesoBase = hecha ? hecha.peso : (ultimoPeso ?? (a ? a.peso : null));
     const pesoTxt = pesoBase == null || (tp.opcional && pesoBase === 0) ? '' : fmtNum(pesoBase);
@@ -139,6 +141,13 @@ async function entreno() {
         .map(([u, t]) => `<button class="chip ${u === unidad ? 'on' : ''}" data-act="unidad" data-u="${u}" aria-pressed="${u === unidad}">${t}</button>`).join('')}</div>`
     : '';
   const cabPeso = tp.unidades && unidad === 'placas' ? 'Placa' : tp.cabecera;
+  const sug = sugerencia(ant, ex);
+  const marca = (w.marcas || {})[ex.id] ?? (ant.find((s) => s.marca) || {}).marca ?? '';
+  const marcaHtml = tp.unidades
+    ? `<label class="campo">Marca de la máquina (opcional)<input id="marca" type="text" list="marcas" maxlength="30" value="${esc(marca)}" placeholder="Ej. Technogym" autocomplete="off"></label><datalist id="marcas">${MARCAS.map((m) => `<option value="${m}">`).join('')}</datalist>`
+    : '';
+  const destello = S.destello;
+  S.destello = null;
 
   pintar(`<main class="pantalla entreno">
     <header class="cab">
@@ -151,8 +160,9 @@ async function entreno() {
       <div class="txt"><span class="etiqueta">${esc(ex.equipo)}</span><div class="apagado chico">${esc(tp.nota)}</div></div>
       <a class="btn mini" href="#/biblioteca/cambiar">Alternativas</a>
     </div>
+    ${sug ? `<div class="sugerencia"><b>Sugerencia de hoy: ${esc(sug.texto)}</b><small>${esc(sug.motivo)}</small></div>` : ''}
     ${ex.consejo ? `<div class="nota"><b>Consejo:</b> ${esc(ex.consejo)}</div>` : ''}
-    ${unidadesHtml}
+    ${unidadesHtml}${marcaHtml}
     <div class="tabla">
       <div class="cab-t"><span>Serie</span><span>Anterior</span><span>${esc(cabPeso)}</span><span>${tp.reps}</span><span></span></div>
       ${filas}
@@ -193,7 +203,7 @@ function arrancarTemporizador() {
         DB.put('workouts', w);
         const $b = $('descanso');
         if ($b) $b.hidden = true;
-        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        pingDescanso();
         toast('Descanso terminado');
       } else {
         const $d = $('desc');
@@ -214,7 +224,9 @@ function htmlBiblioteca() {
   const w = S.wActual;
   const actual = w ? S.porId.get(w.ejercicios[w.idx]) : null;
   let lista = S.ejercicios.filter((e) => (!S.filtro.g || e.grupo === S.filtro.g)
-    && (!q || norm(`${e.nombre} ${e.grupo} ${e.equipo}`).includes(q)));
+    && (!q || coincide(`${e.nombre} ${e.grupo} ${e.equipo}`, q)));
+  const ordenGrupos = gruposEnOrden();
+  lista.sort((a, b) => ordenGrupos.indexOf(a.grupo) - ordenGrupos.indexOf(b.grupo) || a.nombre.localeCompare(b.nombre, 'es'));
   if (S.modoBib === 'cambiar' && actual) lista = ordenarAlternativas(lista.filter((e) => e.id !== actual.id), actual);
   const chips = `<button class="chip ${!S.filtro.g ? 'on' : ''}" data-act="grupo" data-g="">Todos</button>${gruposEnOrden()
     .map((g) => `<button class="chip ${S.filtro.g === g ? 'on' : ''}" data-act="grupo" data-g="${esc(g)}">${esc(g)}</button>`).join('')}`;
@@ -224,7 +236,7 @@ function htmlBiblioteca() {
         return `<button class="item-ej" data-act="elegir" data-id="${e.id}">${img(e, 56)}<span class="txt"><b>${esc(e.nombre)}</b>
           <small>${esc(e.equipo)} · ${esc(e.grupo)}${e.personalizado ? ' · mío' : ''}${u ? ` · última vez: ${esc(u)}` : ''}</small></span></button>`;
       }).join('')
-    : '<p class="apagado">No hay ejercicios con ese filtro.</p>';
+    : '<p class="apagado">No hay ejercicios con ese filtro. ¿No está? Toca “+ Crear” arriba y añádelo.</p>';
   return { chips, items };
 }
 
@@ -413,13 +425,19 @@ const acciones = {
       }
       if (peso < 0) return toast('El peso no puede ser negativo');
       if (reps === null || reps <= 0 || !Number.isInteger(reps)) return toast(tp.reps === 'Min' ? 'Escribe los minutos' : 'Escribe las repeticiones');
+      ping(); // sonido y vibración al guardar la serie
+      const campoMarca = tp.unidades ? $('marca') : null;
+      const marca = campoMarca ? (campoMarca.value || '').trim() : '';
+      if (marca) w.marcas = { ...(w.marcas || {}), [ex.id]: marca };
       await DB.add('sets', {
         workout_id: w.id, exercise_id: ex.id, num_serie: n, peso, reps,
         unidad: (w.unidades || {})[ex.id] || 'kg', sustituye_a: (w.sustituciones || {})[ex.id] ?? null,
-        fecha: new Date().toISOString(),
+        marca: marca || null, fecha: new Date().toISOString(),
       });
       w.descansoFin = Date.now() + (w.descanso || 90) * 1000;
       await DB.put('workouts', w);
+      S.destello = n;
+      toast(`Serie ${n} guardada`, 1400);
     }
     await entreno();
   },
@@ -687,6 +705,14 @@ const acciones = {
 };
 
 const cambios = {
+  async marca(ev) {
+    const w = await entrenoEnCurso();
+    const ex = w && S.porId.get(w.ejercicios[w.idx]);
+    if (!ex) return;
+    w.marcas = { ...(w.marcas || {}), [ex.id]: ev.target.value.trim() };
+    await DB.put('workouts', w);
+  },
+
   async 'media-in'(ev) {
     const archivos = Array.from(ev.target.files || []); // copiar antes de cualquier await
     const w = await entrenoEnCurso();

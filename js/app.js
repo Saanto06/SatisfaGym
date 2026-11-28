@@ -1,9 +1,10 @@
 // Arranque de la app: rutas, botones, actualizaciones y modo sin conexión.
 import * as DB from './db.js';
-import { EJERCICIOS } from './ejercicios.js';
-import { S, $, esc, toast, pintar, liberarUrls, cargarEjercicios, PESA } from './estado.js';
+import { EJERCICIOS, RENOMBRES } from './ejercicios.js';
+import { S, $, esc, meta, toast, pintar, liberarUrls, cargarEjercicios, PESA } from './estado.js';
 import * as entreno from './entreno.js';
 import * as datos from './datos.js';
+import * as sonido from './sonido.js';
 
 const RUTAS = { ...entreno.rutas, ...datos.rutas };
 const ACCIONES = {
@@ -67,8 +68,11 @@ document.addEventListener('change', (ev) => {
   const campo = ev.target;
   Promise.resolve(manejar(ev))
     .catch((err) => { console.error(err); toast(`Algo ha fallado: ${err.message}`); })
-    .finally(() => { campo.value = ''; });
+    .finally(() => { if (campo.type === 'file') campo.value = ''; });
 });
+
+// El primer toque desbloquea el audio del navegador (hace falta para que suene el ping).
+document.addEventListener('pointerdown', () => sonido.desbloquear(), { passive: true });
 
 // Si una imagen de ejercicio no existe, se muestra un icono.
 document.addEventListener('error', (ev) => {
@@ -124,8 +128,9 @@ async function iniciar() {
   comprobarEstilos();
   if (!window.indexedDB) throw new Error('Este navegador no permite guardar datos.');
   await DB.abrir();
-  await DB.sembrar(EJERCICIOS);
+  await DB.sembrar(EJERCICIOS, RENOMBRES);
   await cargarEjercicios();
+  sonido.configurar(await meta('sonido', true));
   registrarSW();
   window.addEventListener('hashchange', route);
   await route();

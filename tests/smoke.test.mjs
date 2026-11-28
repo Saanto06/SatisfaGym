@@ -2,6 +2,7 @@
 // Ejecutar con:  node tests/smoke.test.mjs   (necesita Node 20 o superior)
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
+import { EJERCICIOS } from '../js/ejercicios.js';
 
 // ---- IndexedDB simulada (en memoria, con versiones) ----
 const bases = new Map();
@@ -85,6 +86,8 @@ globalThis.indexedDB = {
   for (const [n, kp, auto] of [['exercises', 'id', true], ['workouts', 'id', true], ['sets', 'id', true], ['meta', 'k', false]]) v1.createObjectStore(n, { keyPath: kp, autoIncrement: auto });
   v1.stores.sets.createIndex('workout', 'workout_id'); v1.stores.sets.createIndex('exercise', 'exercise_id');
   v1.stores.workouts.filas.set(1, { id: 1, inicio: '2026-10-01T10:00:00.000Z', fin: '2026-10-01T11:00:00.000Z', ejercicios: [], idx: 0, titulo: 'Entreno antiguo', sensacion: 3, molestias: 'ninguna', notas: null, nota_proxima: null });
+  v1.stores.exercises.filas.set(999, { id: 999, nombre: 'Press en máquina', grupo: 'Pecho', equipo: 'Máquina', consejo: 'x', imagen: null, personalizado: false });
+  v1.stores.exercises.sig = 1000;
   v1.stores.workouts.sig = 2;
   v1.stores.sets.filas.set(1, { id: 1, workout_id: 1, exercise_id: 999, num_serie: 1, peso: 50, reps: 10, unidad: 'kg', fecha: '2026-10-01T10:10:00.000Z' });
   v1.stores.sets.sig = 2;
@@ -96,7 +99,14 @@ const stub = (id) => (els[id] ??= { id, innerHTML: '', textContent: '', hidden: 
   classList: { add() {}, remove() {}, toggle() {} }, querySelector: () => null, querySelectorAll: () => [], setAttribute() {}, click() {}, onclick: null });
 globalThis.document = { getElementById: stub, addEventListener: (t, f) => (oyentes[t] ||= []).push(f), querySelectorAll: () => [],
   createElement: () => ({ click() {}, remove() {}, setAttribute() {} }), body: { appendChild() {} } };
-globalThis.window = { scrollTo() {}, indexedDB: globalThis.indexedDB, addEventListener: (t, f) => (oyentesVentana[t] = f), matchMedia: () => ({ matches: false }) };
+const audio = { contextos: 0, tonos: 0 };
+class AudioFalso {
+  constructor() { audio.contextos += 1; this.state = 'running'; this.destination = {}; this.currentTime = 0; }
+  resume() {}
+  createOscillator() { audio.tonos += 1; return { frequency: {}, connect() {}, start() {}, stop() {} }; }
+  createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} }; }
+}
+globalThis.window = { AudioContext: AudioFalso, scrollTo() {}, indexedDB: globalThis.indexedDB, addEventListener: (t, f) => (oyentesVentana[t] = f), matchMedia: () => ({ matches: false }) };
 let hash = '';
 globalThis.location = { get hash() { return hash; }, set hash(v) { hash = v; setTimeout(() => oyentesVentana.hashchange && oyentesVentana.hashchange(), 0); } };
 let compartido = null;
@@ -126,18 +136,29 @@ const cambio = async (id, files) => { for (const f of oyentes.change) f({ target
 const idsDe = (patron) => [...html().matchAll(patron)].map((m) => m[1]);
 
 await import('../js/app.js');
-await esperar(200);
+await esperar(250);
 const DB = await import('../js/db.js');
+const idsPorNombre = async () => Object.fromEntries((await DB.getAll('exercises')).map((e) => [e.nombre, e.id]));
+let ids = await idsPorNombre();
+const idPress = ids['Press banca con barra'];
+const idMaq = ids['Press inclinado con barra'];
 
-// 1. La migración 1 -> 2 conserva los datos y crea las tablas nuevas
+// 1. La migración 1 -> 2 conserva los datos; los ejercicios renombrados conservan su id e historial
 assert.equal(bases.get('gym').version, 2);
 for (const t of ['routines', 'measures', 'photos', 'media', 'keys']) assert.ok(bases.get('gym').stores[t], `falta ${t}`);
 assert.equal((await DB.getAll('workouts')).length, 1);
-assert.equal((await DB.getAll('exercises')).length, 102);
+assert.equal((await DB.getAll('exercises')).length, EJERCICIOS.length, 'hay ejercicios duplicados tras renombrar');
+assert.equal((await DB.get('exercises', 999)).nombre, 'Press de pecho en máquina (horizontal)');
+assert.equal((await DB.porIndice('sets', 'exercise', 999)).length, 1); // el historial sigue ahí
+assert.match(html(), /SatisfaGym/);
+assert.match(html(), /Compárate contigo mismo/);
 assert.match(html(), /Rutina rápida/);
 assert.match(html(), /Aún no tienes rutinas/);
 await ir('#/cuaderno');
 assert.match(html(), /Entreno antiguo/);
+assert.match(html(), /Cada día que entrenaste/); // texto de ayuda de la pestaña
+await ir('#/cuaderno/ejercicios');
+assert.match(html(), /Cómo evoluciona cada ejercicio/);
 
 // 2. Crear una rutina
 await ir('#/rutina/nueva');
@@ -145,7 +166,6 @@ assert.match(html(), /Nueva rutina/);
 stub('r-nombre').value = 'Pecho y tríceps';
 await clic('rutinaAnadir');
 assert.match(html(), /Añadir a la rutina/);
-const [idPress, idMaq] = idsDe(/data-id="(\d+)"/g).map(Number);
 await clic('elegir', { id: String(idPress) });
 assert.match(html(), /Press banca con barra/);
 assert.match(html(), /Pecho y tríceps/); // el nombre no se pierde al ir a la biblioteca
@@ -158,16 +178,21 @@ assert.match(html(), /Pecho y tríceps/);
 assert.match(html(), /2 ejercicios · sin hacer/);
 const idRutina = Number(/data-act="empezarRutina" data-id="(\d+)"/.exec(html())[1]);
 
-// 3. Empezar la rutina y registrar series
+// 3. Empezar la rutina y registrar series (con ping)
 await clic('empezarRutina', { id: String(idRutina) });
 assert.match(html(), /Ejercicio 1 de 2/);
+let tonos = audio.tonos;
 await clic('serie', { n: '1' }, [{ value: '60' }, { value: '8' }]);
-assert.match(html(), /class="fila hecha" data-n="1"/);
+assert.match(html(), /class="fila hecha nueva" data-n="1"/); // destello de la serie recién guardada
+assert.equal(audio.tonos, tonos + 2, 'tenía que sonar el ping');
+assert.match(els.toast.textContent, /Serie 1 guardada/);
+tonos = audio.tonos;
 await clic('serie', { n: '2' }, [{ value: '60' }, { value: '' }]);
 assert.match(els.toast.textContent, /repeticiones/);
+assert.equal(audio.tonos, tonos, 'no debe sonar si la serie no es válida');
 
 // 4. Cambiar un ejercicio de la rutina: se pregunta dónde guardarlo
-await clic('ir', { i: '1' }); // vamos al segundo, que aún no tiene series
+await clic('ir', { i: '1' });
 await ir('#/biblioteca/cambiar');
 assert.match(html(), /Mismo músculo que/);
 const alternativas = idsDe(/data-id="(\d+)"/g).map(Number);
@@ -214,10 +239,11 @@ assert.match(html(), /Hombro molesta &lt;b&gt;/);
 assert.match(html(), /Fotos y vídeos/);
 assert.match(html(), /Para la próxima vez:<\/b> Subir a 62,5/);
 
-// 6. La nota "para la próxima vez" aparece al repetir la rutina
+// 6. Repetir la rutina: nota de la vez anterior y sugerencia gratuita
 await ir('#/');
 await clic('empezarRutina', { id: String(idRutina) });
 assert.match(html(), /Para la próxima vez:<\/b> Subir a 62,5/);
+assert.match(html(), /Sugerencia de hoy: 60 kg × 9/);
 assert.match(html(), /60 × 8/); // columna Anterior
 await clic('serie', { n: '1' }, [{ value: '62,5' }, { value: '8' }]);
 await ir('#/terminar');
@@ -236,15 +262,33 @@ await clic('guardarEntreno');
 assert.equal((await DB.getAll('routines')).length, 2);
 await ir('#/');
 assert.match(html(), /Mi pecho rápido/);
+stub('f-rutina').checked = false;
+
+// 7b. Máquina: marca opcional y unidades
+await clic('empezar');
+await ir('#/biblioteca/anadir');
+await clic('elegir', { id: String(ids['Press inclinado en máquina']) });
+assert.match(html(), /Marca de la máquina/);
+assert.match(html(), /Medir en/);
+stub('marca').value = 'Technogym';
+await clic('serie', { n: '1' }, [{ value: '40' }, { value: '10' }]);
+assert.equal((await DB.getAll('sets')).find((s) => s.exercise_id === ids['Press inclinado en máquina']).marca, 'Technogym');
+for (const f of oyentes.change) f({ target: { id: 'marca', value: 'Matrix', type: 'text' } });
+await esperar(100);
+assert.equal((await DB.getAll('workouts')).find((w) => !w.fin).marcas[ids['Press inclinado en máquina']], 'Matrix');
+await ir('#/terminar');
+stub('f-titulo').value = ''; stub('f-notas').value = ''; stub('f-proxima').value = '';
+await clic('guardarEntreno');
 
 // 8. Un entreno vacío se descarta
+await ir('#/');
 await clic('empezar');
 await ir('#/terminar');
 assert.match(html(), /Descartar entreno/);
 await clic('descartar');
 assert.equal((await DB.getAll('workouts')).filter((w) => !w.fin).length, 0);
 
-// 9. Cuaderno por ejercicio: gráfica, comparación y recomendación
+// 9. Cuaderno por ejercicio: gráfica, comparación, recomendación y comparar semanas
 await ir('#/cuaderno/ejercicios');
 assert.match(html(), /Press inclinado con barra/);
 await ir(`#/ejercicio/${idMaq}`); // dos sesiones: 60 x 8 y 62,5 x 8
@@ -263,17 +307,51 @@ for (let i = 0; i < 3; i++) { // tres sesiones iguales seguidas
 await ir(`#/ejercicio/${idFresco}`);
 assert.match(html(), /Llevas 3 sesiones sin cambios/);
 
-// 10. Mis datos: perfil, medidas, fotos, PDF
+const hace7 = new Date(Date.now() - 7 * 86400000).toISOString();
+const wPas = await DB.add('workouts', { inicio: hace7, fin: hace7, ejercicios: [idMaq], titulo: null });
+await DB.add('sets', { workout_id: wPas, exercise_id: idMaq, num_serie: 1, peso: 60, reps: 8, unidad: 'kg', fecha: hace7 });
+await ir('#/cuaderno/comparar');
+assert.match(html(), /Compara dos periodos/);
+assert.match(html(), /<option value="sem0" selected>Esta semana/);
+assert.match(html(), /<option value="sem1" selected>Semana pasada/);
+assert.match(html(), /Press inclinado con barra/);
+assert.match(html(), /▲ \+4,2 %/);
+for (const f of oyentes.change) f({ target: { id: 'cmp-b', value: 'sem2', type: 'select-one' } });
+await esperar(150);
+assert.match(html(), /<option value="sem2" selected>Hace 2 semanas/);
+
+// 10. Mis datos: pantalla principal y desplegable de configuración
 await ir('#/datos');
-assert.match(html(), /Datos generales/);
-stub('d-nac').value = '2000-05-01'; stub('d-alt').value = '178'; stub('d-obj').value = 'Ganar músculo';
-await clic('guardarPerfil');
-assert.match(html(), /\d\d años/);
-assert.match(html(), /value="178"/);
+assert.match(html(), /Tu progreso/);
+assert.match(html(), /Mejora de fuerza \(30 días\)/);
+assert.match(html(), /▲ \+\d,\d %/);
+assert.match(html(), /Tus datos son privados/);
+assert.match(html(), /aria-expanded="false"/);
+assert.match(html(), /id="menu-datos" class="menu" hidden/);
+await clic('menuDatos');
+assert.match(html(), /aria-expanded="true"/);
+assert.doesNotMatch(html(), /id="menu-datos" class="menu" hidden/);
+for (const texto of ['Medidas', 'Fotos privadas', 'Descargar mis datos', 'Copia de seguridad', 'Ajustes', 'Privacidad', 'Cuenta y amigos', 'Borrar todos mis datos', 'menu-privacidad']) {
+  assert.ok(html().includes(texto), `falta "${texto}" en el desplegable`);
+}
+
+await ir('#/datos/editar');
+stub('d-nom').value = 'Ana'; stub('d-nac').value = '2000-05-01'; stub('d-alt').value = '178'; stub('d-obj').value = 'Ganar músculo';
 stub('d-alt').value = '50';
 await clic('guardarPerfil');
 assert.match(els.toast.textContent, /entre 100 y 250/);
+stub('d-alt').value = '178';
+await clic('guardarPerfil');
+assert.match(html(), /<h2>Ana<\/h2>/);
+assert.match(html(), /\d\d años/);
+assert.match(html(), /178 cm/);
+assert.match(html(), /Ganar músculo/);
+assert.doesNotMatch(html(), /id="menu-datos" class="menu" hidden/); // tras editar, el desplegable sigue abierto
+await ir('#/');
+assert.match(html(), /Hola, Ana/);
 
+await ir('#/datos/medidas');
+assert.match(html(), /Toca una para ver su historial/);
 lanzar('medidaNueva');
 await esperar(150);
 campos([{ name: 'tipo', value: 'Peso', type: 'select-one' }, { name: 'valor', value: '72,4', type: 'text' }]);
@@ -292,7 +370,10 @@ await pulsarModal(1);
 assert.match(els.toast.textContent, /valor válido/);
 await ir('#/medida/Peso');
 assert.match(html(), /72,4 kg/);
+await ir('#/datos');
+assert.match(html(), /71,8 kg/); // peso actual en la pantalla principal
 
+await ir('#/datos/fotos');
 await cambio('foto-in', [new File(['imagen-secreta'], 'yo.jpg', { type: 'image/jpeg' })]);
 const fotos = await DB.getAll('photos');
 assert.equal(fotos.length, 1);
@@ -303,14 +384,44 @@ await esperar(150);
 assert.match(els.modal.innerHTML, /media-grande/);
 await pulsarModal(0);
 
+await ir('#/datos/ajustes');
+assert.match(html(), /Sonido y vibración: activado/);
+tonos = audio.tonos;
+await clic('probarSonido');
+assert.equal(audio.tonos, tonos + 2);
+await clic('alternarSonido'); // desactivar
+assert.match(html(), /Sonido y vibración: desactivado/);
+assert.equal((await DB.get('meta', 'sonido')).v, false);
+await ir('#/');
+await clic('empezar');
+await ir('#/biblioteca/anadir');
+await clic('elegir', { id: String(idFresco) });
+tonos = audio.tonos;
+await clic('serie', { n: '1' }, [{ value: '40' }, { value: '10' }]);
+assert.equal(audio.tonos, tonos, 'con el sonido desactivado no debe sonar');
+await ir('#/terminar'); stub('f-titulo').value = ''; await clic('guardarEntreno');
+await ir('#/datos/ajustes');
+await clic('alternarSonido'); // volver a activar
+assert.match(html(), /Sonido y vibración: activado/);
+
+await ir('#/datos/privacidad');
+assert.match(html(), /Dónde están tus datos/);
+await ir('#/datos/cuenta');
+assert.match(html(), /Google/);
+
+await ir('#/datos');
+compartido = null;
 await clic('pdf');
 assert.ok(compartido, 'no se generó el PDF');
 assert.equal(compartido.type, 'application/pdf');
+assert.match(compartido.name, /^satisfagym-datos-/);
 writeFileSync('/tmp/gym-smoke.pdf', Buffer.from(await compartido.arrayBuffer()));
 
 // 11. Copia de seguridad: exportar -> vaciar -> importar
+await ir('#/datos/copia');
 compartido = null;
 await clic('exportar');
+assert.match(compartido.name, /^satisfagym-copia-/);
 const copia = JSON.parse(await compartido.text());
 assert.equal(copia.formato, 'gym-copia');
 assert.ok(copia.routines.length === 2 && copia.measures.length === 2);
@@ -321,14 +432,25 @@ await cambio('archivo', [new File([JSON.stringify(copia)], 'copia.json', { type:
 assert.equal((await DB.getAll('routines')).length, 2);
 assert.equal((await DB.getAll('measures')).length, 2);
 assert.equal((await DB.getAll('media')).length, 0); // los medios de entrenos no van en la copia
+assert.equal((await DB.getAll('exercises')).length, EJERCICIOS.length);
 
-// 12. Biblioteca: ver y crear ejercicios propios
+// 12. Biblioteca: variantes, búsqueda y ejercicios propios
 await ir('#/biblioteca/ver');
 assert.match(html(), /Biblioteca/);
-for (const f of oyentes.input) f({ target: { id: 'bib-q', value: 'biceps' } });
-assert.match(els['bib-lista'].innerHTML, /Curl con barra/);
-assert.doesNotMatch(els['bib-lista'].innerHTML, /Press banca/);
-for (const f of oyentes.input) f({ target: { id: 'bib-q', value: '' } });
+const buscar = async (q) => { for (const f of oyentes.input) f({ target: { id: 'bib-q', value: q } }); return els['bib-lista'].innerHTML; };
+let r = await buscar('biceps');
+assert.match(r, /Curl con barra/);
+assert.doesNotMatch(r, /Press banca/);
+r = await buscar('press inclinado maquina'); // las palabras pueden ir en cualquier sitio
+assert.match(r, /Press inclinado en máquina/);
+assert.doesNotMatch(r, /Press inclinado con barra/);
+r = await buscar('press declinado');
+for (const n of ['en máquina', 'con barra', 'con mancuernas', 'en Smith', 'en polea']) assert.ok(r.includes(`Press declinado ${n}`), `falta Press declinado ${n}`);
+r = await buscar('predicador');
+for (const n of ['con barra', 'con barra Z', 'con mancuerna', 'en máquina', 'en polea']) assert.ok(r.includes(`Curl predicador ${n}`), `falta Curl predicador ${n}`);
+r = await buscar('press militar');
+for (const n of ['de pie con barra', 'sentado con barra', 'con mancuernas de pie']) assert.ok(r.includes(`Press militar ${n}`), `falta Press militar ${n}`);
+await buscar('');
 lanzar('crearEjercicio');
 await esperar(150);
 campos([{ name: 'nombre', value: 'Mi remo raro', type: 'text' }, { name: 'grupo', value: 'Espalda', type: 'select-one' }, { name: 'equipo', value: 'Polea', type: 'select-one' }, { name: 'consejo', value: 'Con calma', type: 'textarea' }]);
@@ -350,12 +472,17 @@ assert.equal((await DB.porIndice('sets', 'workout', 1)).length, 0);
 assert.equal((await DB.porIndice('media', 'workout', 1)).length, 0);
 
 // 14. Pantallas restantes y borrado total
-for (const h of ['#/', '#/cuaderno', '#/cuaderno/ejercicios', '#/datos', '#/historial']) await ir(h);
+for (const h of ['#/', '#/cuaderno', '#/cuaderno/ejercicios', '#/cuaderno/comparar', '#/datos', '#/datos/editar', '#/datos/medidas',
+  '#/datos/fotos', '#/datos/copia', '#/datos/ajustes', '#/datos/privacidad', '#/datos/cuenta', '#/historial']) {
+  await ir(h);
+  assert.doesNotMatch(html(), /Algo ha fallado/, `falló la pantalla ${h}`);
+}
+await ir('#/datos');
 await clic('borrarTodo');
 assert.equal((await DB.getAll('workouts')).length, 0);
 assert.equal((await DB.getAll('photos')).length, 0);
 assert.equal((await DB.getAll('keys')).length, 0);
-assert.equal((await DB.getAll('exercises')).length, 102);
+assert.equal((await DB.getAll('exercises')).length, EJERCICIOS.length);
 
 console.log('Prueba de humo superada.');
 process.exit(0);

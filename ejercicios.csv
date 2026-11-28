@@ -1,74 +1,209 @@
 ﻿ejercicio,grupo,equipo,archivo_imagen,consejo
 Press banca con barra,Pecho,Barra,press-banca-barra.png,Baja la barra al pecho con los codos a unos 45° y los pies firmes en el suelo.
 Press inclinado con barra,Pecho,Barra,press-inclinado-barra.png,Banco a 30°: sube la barra sin despegar la espalda del respaldo.
-Press con mancuernas,Pecho,Mancuernas,press-mancuernas.png,Mantén los codos a unos 45° del cuerpo y baja con control.
+Press banca con mancuernas,Pecho,Mancuernas,press-mancuernas.png,Mantén los codos a unos 45° del cuerpo y baja con control.
 Press inclinado con mancuernas,Pecho,Mancuernas,press-inclinado-mancuernas.png,Banco a 30° y hombros atrás; no choques las mancuernas arriba.
-Press en máquina,Pecho,Máquina,press-maquina-pecho.png,Espalda pegada al respaldo y hombros atrás.
+Press de pecho en máquina (horizontal),Pecho,Máquina,press-maquina-pecho.png,"Espalda pegada al respaldo, asas a la altura del pecho medio y hombros atrás."
 Aperturas con mancuernas,Pecho,Mancuernas,aperturas-mancuernas.png,Codos ligeramente flexionados y quietos; baja hasta notar el estiramiento.
 Aperturas en polea,Pecho,Polea,aperturas-polea.png,Codo ligeramente flexionado y quieto durante todo el recorrido.
 Peck deck (contractora),Pecho,Máquina,peck-deck.png,Junta los brazos sin encoger los hombros hacia las orejas.
-Cruce de poleas,Pecho,Polea,cruce-poleas.png,Inclina un poco el tronco y cruza las manos delante del pecho.
+Cruce de poleas alto,Pecho,Polea,cruce-poleas.png,Inclina un poco el tronco y cruza las manos delante del pecho.
 Fondos en paralelas (pecho),Pecho,Peso corporal,fondos-pecho.png,Inclina el tronco hacia delante y baja hasta que los codos formen unos 90°.
 Flexiones,Pecho,Peso corporal,flexiones.png,"Cuerpo recto, sin hundir la cadera."
 Flexiones declinadas,Pecho,Peso corporal,flexiones-declinadas.png,Pies elevados y cuerpo recto de la cabeza a los talones.
 Pullover con mancuerna,Pecho,Mancuernas,pullover-mancuerna.png,Brazos casi rectos y baja la mancuerna detrás de la cabeza sin arquear la espalda.
-Dominadas,Espalda,Peso corporal,dominadas.png,"Empieza colgado, sube el pecho hacia la barra y baja sin balancearte."
+Press inclinado en máquina,Pecho,Máquina,press-inclinado-maquina.png,Ajusta el asiento para que las asas queden a la altura del pecho alto y empuja sin despegar la espalda.
+Press declinado en máquina,Pecho,Máquina,press-declinado-maquina.png,Las asas a la altura de la parte baja del pecho; empuja hacia delante y abajo sin encoger los hombros.
+Press declinado con barra,Pecho,Barra,press-declinado-barra.png,Baja la barra a la parte baja del pecho con los pies bien fijos; pide ayuda si usas mucho peso.
+Press declinado con mancuernas,Pecho,Mancuernas,press-declinado-mancuernas.png,"Banco ligeramente declinado, codos a unos 45° y baja con control."
+Press banca en Smith,Pecho,Smith,press-banca-smith.png,Baja la barra al pecho siguiendo el carril y no bloquees los codos arriba.
+Press inclinado en Smith,Pecho,Smith,press-inclinado-smith.png,Banco a 30° y la barra baja a la parte alta del pecho.
+Aperturas inclinadas con mancuernas,Pecho,Mancuernas,aperturas-inclinadas.png,"Banco a 30°, codos ligeramente flexionados y baja hasta notar el estiramiento."
+Cruce de poleas bajo,Pecho,Polea,cruce-poleas-bajo.png,Poleas abajo; sube las manos en arco hasta la altura de la cara sin encoger los hombros.
+Press de pecho en polea,Pecho,Polea,press-pecho-polea.png,De pie con una pierna adelantada; empuja las manos al frente sin arquear la espalda.
+Press con mancuernas agarre neutro,Pecho,Mancuernas,press-mancuernas-neutro.png,Palmas enfrentadas y codos pegados al cuerpo; es amable con los hombros.
+Fondos asistidos en máquina,Pecho,Máquina,fondos-asistidos.png,Elige un contrapeso que te deje hacer repeticiones limpias e inclina el tronco hacia delante.
+Flexiones con manos elevadas,Pecho,Peso corporal,flexiones-inclinadas.png,Manos sobre un banco: más fáciles que en el suelo; mantén el cuerpo recto.
+Press inclinado en polea,Pecho,Polea,press-inclinado-en-polea.png,Banco a 30° entre dos poleas; empuja las manos al frente y arriba sin arquear la espalda.
+Press declinado en Smith,Pecho,Smith,press-declinado-en-smith.png,Banco declinado y la barra baja a la parte baja del pecho; no bloquees los codos arriba.
+Press declinado en polea,Pecho,Polea,press-declinado-en-polea.png,Empuja las manos hacia delante y abajo con los hombros atrás.
+Aperturas declinadas con mancuernas,Pecho,Mancuernas,aperturas-declinadas-con-mancuernas.png,"Banco declinado, codos ligeramente flexionados y baja con control."
+Aperturas en polea a una mano,Pecho,Polea,aperturas-en-polea-a-una-mano.png,Brazo ligeramente flexionado; cruza la mano delante del pecho sin girar el tronco.
+Fondos con lastre,Pecho,Peso corporal,fondos-con-lastre.png,Domina antes los fondos sin peso; inclina el tronco hacia delante y baja con control.
+Flexiones con lastre,Pecho,Peso corporal,flexiones-con-lastre.png,Pide que te coloquen el disco en la espalda y mantén el cuerpo recto.
+Flexiones arquero,Pecho,Peso corporal,flexiones-arquero.png,Baja hacia un lado con el otro brazo estirado y alterna.
+Press de suelo con mancuernas,Pecho,Mancuernas,press-de-suelo-con-mancuernas.png,Tumbado en el suelo; baja hasta que los codos toquen el suelo y empuja.
+Press de suelo con barra,Pecho,Barra,press-de-suelo-con-barra.png,Tumbado en el suelo; baja hasta que los codos toquen el suelo y empuja.
+Dominadas agarre prono,Espalda,Peso corporal,dominadas.png,"Empieza colgado, sube el pecho hacia la barra y baja sin balancearte."
 Dominadas supinas,Espalda,Peso corporal,dominadas-supinas.png,Agarre con las palmas hacia ti y codos pegados al cuerpo.
-Jalón al pecho,Espalda,Polea,jalon-pecho.png,Baja la barra hasta el pecho sin balancear el tronco.
+Jalón al pecho agarre ancho,Espalda,Polea,jalon-pecho.png,Baja la barra hasta el pecho sin balancear el tronco.
 Jalón con agarre cerrado,Espalda,Polea,jalon-agarre-cerrado.png,Tira con los codos hacia las costillas y saca el pecho.
 Remo con barra,Espalda,Barra,remo-barra.png,Espalda neutra y tira llevando los codos hacia atrás.
-Remo con mancuerna,Espalda,Mancuernas,remo-mancuerna.png,Apoya una mano en el banco y lleva el codo hacia la cadera.
-Remo en polea baja,Espalda,Polea,remo-polea-baja.png,Pecho arriba y junta los omóplatos al tirar.
+Remo con mancuerna a una mano,Espalda,Mancuernas,remo-mancuerna.png,Apoya una mano en el banco y lleva el codo hacia la cadera.
+Remo en polea baja agarre neutro,Espalda,Polea,remo-polea-baja.png,Pecho arriba y junta los omóplatos al tirar.
 Remo en máquina,Espalda,Máquina,remo-maquina.png,"Pecho apoyado y tira con los codos, no con las manos."
 Remo en T,Espalda,Barra,remo-t.png,Espalda recta y tira hacia el abdomen sin impulso.
-Peso muerto,Espalda,Barra,peso-muerto.png,"Espalda neutra, barra pegada a las piernas y empuja el suelo con los pies."
+Peso muerto convencional,Espalda,Barra,peso-muerto.png,"Espalda neutra, barra pegada a las piernas y empuja el suelo con los pies."
 Remo invertido,Espalda,Peso corporal,remo-invertido.png,Cuerpo recto como una tabla y lleva el pecho hacia la barra.
 Hiperextensiones,Espalda,Banco,hiperextensiones.png,"Sube hasta alinear el cuerpo, sin arquear de más la zona lumbar."
 Superman,Espalda,Peso corporal,superman.png,Sube brazos y piernas a la vez y mantén un segundo sin forzar el cuello.
-Press militar con barra,Hombro,Barra,press-militar-barra.png,Aprieta el abdomen y empuja la barra en línea recta sobre la cabeza.
-Press de hombros con mancuernas,Hombro,Mancuernas,press-hombros-mancuernas.png,Empuja sin arquear la espalda y baja hasta la altura de las orejas.
+Dominadas asistidas en máquina,Espalda,Máquina,dominadas-asistidas.png,Elige un contrapeso que te permita subir la barbilla sobre la barra con control.
+Dominadas agarre neutro,Espalda,Peso corporal,dominadas-neutro.png,Palmas enfrentadas; sube llevando los codos hacia las costillas.
+Jalón al pecho agarre neutro,Espalda,Polea,jalon-neutro.png,"Agarre en V, saca pecho y tira con los codos hacia abajo."
+Jalón a una mano,Espalda,Polea,jalon-una-mano.png,Tira del codo hacia la cadera sin girar el tronco.
+Remo Pendlay,Espalda,Barra,remo-pendlay.png,La barra parte del suelo en cada repetición; tronco paralelo y espalda neutra.
+Remo en máquina agarre ancho,Espalda,Máquina,remo-maquina-ancho.png,Pecho apoyado; tira con los codos hacia atrás y afuera juntando los omóplatos.
+Remo en máquina agarre neutro,Espalda,Máquina,remo-maquina-neutro.png,"Pecho apoyado, codos pegados al cuerpo y junta los omóplatos al final."
+Remo a una mano en polea,Espalda,Polea,remo-polea-una-mano.png,Espalda recta y tira del codo hacia la cadera.
+Pullover en polea,Espalda,Polea,pullover-polea.png,Brazos casi rectos; baja la barra hasta los muslos con el tronco ligeramente inclinado.
+Peso muerto sumo,Espalda,Barra,peso-muerto-sumo.png,Pies anchos con las puntas hacia fuera y empuja el suelo con la espalda neutra.
+Peso muerto con barra hexagonal,Espalda,Barra,peso-muerto-hexagonal.png,Pecho arriba y empuja el suelo con las piernas; la barra no se separa del cuerpo.
+Remo en Smith,Espalda,Smith,remo-smith.png,Tronco inclinado y espalda neutra; tira de la barra hacia el abdomen.
+Jalón al pecho agarre supino,Espalda,Polea,jalon-al-pecho-agarre-supino.png,Palmas hacia ti y codos pegados; tira hacia la parte alta del pecho.
+Jalón en máquina,Espalda,Máquina,jalon-en-maquina.png,"Ajusta el cojín de los muslos y tira con los codos, no con las manos."
+Dominadas agarre ancho,Espalda,Peso corporal,dominadas-agarre-ancho.png,Manos más anchas que los hombros; sube el pecho hacia la barra.
+Dominadas con lastre,Espalda,Peso corporal,dominadas-con-lastre.png,Domina antes las dominadas libres; sin balanceo y con recorrido completo.
+Dominadas negativas,Espalda,Peso corporal,dominadas-negativas.png,Sube con un salto y baja en 3 a 5 segundos.
+Remo con mancuernas inclinado,Espalda,Mancuernas,remo-con-mancuernas-inclinado.png,Tronco inclinado y espalda neutra; tira de las dos mancuernas hacia la cadera.
+Remo con mancuerna apoyado en banco inclinado,Espalda,Mancuernas,remo-con-mancuerna-apoyado-en-banco-inclinado.png,Pecho apoyado en el banco inclinado y tira de los codos hacia atrás.
+Remo en polea baja agarre ancho,Espalda,Polea,remo-en-polea-baja-agarre-ancho.png,Barra ancha; tira hacia la parte baja del pecho con los codos abiertos.
+Remo en máquina a una mano,Espalda,Máquina,remo-en-maquina-a-una-mano.png,Tira del codo hacia atrás sin girar el tronco.
+Remo en T con apoyo en el pecho,Espalda,Máquina,remo-en-t-con-apoyo-en-el-pecho.png,Pecho apoyado en el cojín y tira de los codos hacia atrás.
+Peso muerto en Smith,Espalda,Smith,peso-muerto-en-smith.png,Barra pegada a las piernas y espalda neutra; empuja el suelo con los pies.
+Rack pull,Espalda,Barra,rack-pull.png,Barra a la altura de las rodillas; espalda neutra y extiende la cadera.
+Hiperextensiones en máquina,Espalda,Máquina,hiperextensiones-en-maquina.png,"Sube hasta alinear el cuerpo, sin arquear de más la zona lumbar."
+Pullover en máquina,Espalda,Máquina,pullover-en-maquina.png,Codos hacia atrás y abajo con los brazos casi estirados.
+Press militar de pie con barra,Hombro,Barra,press-militar-barra.png,Aprieta el abdomen y empuja la barra en línea recta sobre la cabeza.
+Press de hombros con mancuernas (sentado),Hombro,Mancuernas,press-hombros-mancuernas.png,Empuja sin arquear la espalda y baja hasta la altura de las orejas.
 Press de hombros en máquina,Hombro,Máquina,press-hombros-maquina.png,Espalda apoyada y codos ligeramente por delante del cuerpo.
-Elevaciones laterales,Hombro,Mancuernas,elevaciones-laterales.png,"Sube los codos hasta la altura de los hombros, sin balancear el cuerpo."
+Elevaciones laterales con mancuernas,Hombro,Mancuernas,elevaciones-laterales.png,"Sube los codos hasta la altura de los hombros, sin balancear el cuerpo."
 Elevaciones laterales en polea,Hombro,Polea,elevaciones-laterales-polea.png,Mantén la tensión y sube sin encoger los hombros.
-Elevaciones frontales,Hombro,Mancuernas,elevaciones-frontales.png,Sube hasta la altura de los ojos con control y sin impulso.
-Pájaros,Hombro,Mancuernas,pajaros.png,Tronco inclinado y abre los brazos llevando los codos hacia atrás.
+Elevaciones frontales con mancuernas,Hombro,Mancuernas,elevaciones-frontales.png,Sube hasta la altura de los ojos con control y sin impulso.
+Pájaros con mancuernas,Hombro,Mancuernas,pajaros.png,Tronco inclinado y abre los brazos llevando los codos hacia atrás.
 Face pull,Hombro,Polea,face-pull.png,Tira hacia la cara abriendo los codos y junta los omóplatos.
-Encogimientos de hombros,Hombro,Mancuernas,encogimientos.png,"Sube los hombros recto hacia las orejas, sin rotarlos."
+Encogimientos con mancuernas,Hombro,Mancuernas,encogimientos.png,"Sube los hombros recto hacia las orejas, sin rotarlos."
 Flexiones pike,Hombro,Peso corporal,flexiones-pike.png,Cadera alta en forma de V invertida y baja la cabeza entre las manos.
+Press de hombros en Smith,Hombro,Smith,press-hombros-smith.png,Baja la barra a la altura de la barbilla y empuja sin arquear la espalda.
+Press Arnold,Hombro,Mancuernas,press-arnold.png,Gira las palmas mientras subes y baja con control.
+Elevaciones laterales en máquina,Hombro,Máquina,elevaciones-laterales-maquina.png,Codos a la altura de los hombros y sin encoger el cuello.
+Pájaros en máquina,Hombro,Máquina,pajaros-maquina.png,Pecho apoyado y abre los brazos llevando los codos hacia atrás.
+Elevaciones frontales en polea,Hombro,Polea,elevaciones-frontales-polea.png,Sube el brazo hasta la altura del hombro sin balancear el cuerpo.
+Remo al mentón,Hombro,Barra,remo-menton.png,"Agarre algo más ancho que los hombros; sube los codos hasta la altura de los hombros, no más."
+Encogimientos con barra,Hombro,Barra,encogimientos-barra.png,Sube los hombros recto hacia las orejas y baja con control.
+Pájaros en polea,Hombro,Polea,pajaros-polea.png,Cruza los cables y abre los brazos con los codos ligeramente flexionados.
+Press militar sentado con barra,Hombro,Barra,press-militar-sentado-con-barra.png,Respaldo recto y empuja la barra en línea sobre la cabeza.
+Press militar con mancuernas de pie,Hombro,Mancuernas,press-militar-con-mancuernas-de-pie.png,Abdomen apretado y empuja sin arquear la espalda.
+Press de hombros en polea,Hombro,Polea,press-de-hombros-en-polea.png,Sentado entre dos poleas; empuja hacia arriba sin arquear la espalda.
+Elevaciones frontales con disco,Hombro,Barra,elevaciones-frontales-con-disco.png,Sujeta el disco con las dos manos y sube hasta la altura de los ojos.
+Elevaciones frontales con barra,Hombro,Barra,elevaciones-frontales-con-barra.png,Sube la barra hasta la altura de los ojos con control y sin impulso.
+Pájaros inclinado en banco,Hombro,Mancuernas,pajaros-inclinado-en-banco.png,Pecho apoyado en un banco inclinado y abre los brazos con los codos ligeramente flexionados.
+Encogimientos en Smith,Hombro,Smith,encogimientos-en-smith.png,Sube los hombros recto hacia las orejas sin rotarlos.
+Encogimientos en máquina,Hombro,Máquina,encogimientos-en-maquina.png,Sube los hombros recto hacia las orejas y baja con control.
+Remo al mentón con mancuernas,Hombro,Mancuernas,remo-al-menton-con-mancuernas.png,"Sube los codos hasta la altura de los hombros, no más."
+Remo al mentón en polea,Hombro,Polea,remo-al-menton-en-polea.png,Sube los codos hasta la altura de los hombros y baja con control.
+Rotación externa de hombro en polea,Hombro,Polea,rotacion-externa-de-hombro-en-polea.png,"Codo pegado al costado y gira el antebrazo hacia fuera, con poco peso."
 Curl con barra,Bíceps,Barra,curl-barra.png,Codos pegados al cuerpo y sin balancear la espalda.
 Curl con mancuernas,Bíceps,Mancuernas,curl-mancuernas.png,Codo quieto pegado al costado.
-Curl martillo,Bíceps,Mancuernas,curl-martillo.png,Palmas enfrentadas y codos quietos.
-Curl predicador,Bíceps,Banco,curl-predicador.png,Apoya bien los brazos y no rebotes abajo.
-Curl en polea,Bíceps,Polea,curl-polea.png,Codos fijos y aprieta arriba un segundo.
-Curl inclinado,Bíceps,Mancuernas,curl-inclinado.png,Banco inclinado y brazos colgando: estiramiento completo sin balanceo.
-Extensión de tríceps en polea,Tríceps,Polea,triceps-polea.png,Codos pegados al cuerpo y extiende del todo abajo.
-Press francés,Tríceps,Barra,press-frances.png,Codos apuntando al techo y baja la barra hacia la frente con control.
-Extensión sobre la cabeza,Tríceps,Mancuernas,extension-sobre-cabeza.png,Codos cerca de la cabeza y baja detrás de ella sin abrirlos.
+Curl martillo con mancuernas,Bíceps,Mancuernas,curl-martillo.png,Palmas enfrentadas y codos quietos.
+Curl predicador con barra,Bíceps,Banco,curl-predicador.png,Apoya bien los brazos y no rebotes abajo.
+Curl en polea baja,Bíceps,Polea,curl-polea.png,Codos fijos y aprieta arriba un segundo.
+Curl inclinado con mancuernas,Bíceps,Mancuernas,curl-inclinado.png,Banco inclinado y brazos colgando: estiramiento completo sin balanceo.
+Curl con barra Z,Bíceps,Barra,curl-barra-z.png,Agarre cómodo en las curvas de la barra y codos pegados al cuerpo.
+Curl concentrado,Bíceps,Mancuernas,curl-concentrado.png,Codo apoyado en el muslo y sube sin balancear el hombro.
+Curl predicador en máquina,Bíceps,Máquina,curl-predicador-maquina.png,Axilas apoyadas en el cojín y no rebotes al estirar abajo.
+Curl martillo en polea con cuerda,Bíceps,Polea,curl-martillo-cuerda.png,Codos fijos y separa la cuerda al final del movimiento.
+Curl araña,Bíceps,Mancuernas,curl-arana.png,Pecho apoyado en un banco inclinado y brazos colgando; sube sin balancear.
+Curl invertido,Bíceps,Barra,curl-invertido.png,"Palmas hacia abajo; trabaja antebrazo y braquial, usa poco peso."
+Curl alterno con mancuernas,Bíceps,Mancuernas,curl-alterno-con-mancuernas.png,"Sube un brazo cada vez, gira la palma al subir y no balancees el cuerpo."
+Curl martillo cruzado,Bíceps,Mancuernas,curl-martillo-cruzado.png,Lleva la mancuerna hacia el hombro contrario con el codo quieto.
+Curl predicador con barra Z,Bíceps,Barra,curl-predicador-con-barra-z.png,Apoya bien los brazos y no rebotes abajo.
+Curl predicador con mancuerna,Bíceps,Mancuernas,curl-predicador-con-mancuerna.png,"Un brazo cada vez, con el brazo apoyado en el banco."
+Curl predicador en polea,Bíceps,Polea,curl-predicador-en-polea.png,Brazos apoyados y mantén la tensión durante todo el recorrido.
+Curl en polea a una mano,Bíceps,Polea,curl-en-polea-a-una-mano.png,Codo pegado al costado y sube sin balancear el cuerpo.
+Curl en polea alta,Bíceps,Polea,curl-en-polea-alta.png,Brazos a la altura de los hombros y flexiona llevando las manos hacia las orejas.
+Curl Zottman,Bíceps,Mancuernas,curl-zottman.png,Sube con la palma hacia arriba y baja con la palma hacia abajo.
+Curl Bayesian en polea,Bíceps,Polea,curl-bayesian-en-polea.png,De espaldas a la polea con el brazo hacia atrás; flexiona con el codo quieto.
+Curl de bíceps en máquina,Bíceps,Máquina,curl-de-biceps-en-maquina.png,Ajusta el asiento para que los codos queden alineados con el eje de la máquina.
+Extensión de tríceps en polea (barra recta),Tríceps,Polea,triceps-polea.png,Codos pegados al cuerpo y extiende del todo abajo.
+Press francés con barra,Tríceps,Barra,press-frances.png,Codos apuntando al techo y baja la barra hacia la frente con control.
+Extensión sobre la cabeza con mancuerna,Tríceps,Mancuernas,extension-sobre-cabeza.png,Codos cerca de la cabeza y baja detrás de ella sin abrirlos.
 Fondos en banco,Tríceps,Peso corporal,fondos-banco.png,Espalda cerca del banco y baja hasta unos 90° en los codos.
 Fondos en paralelas (tríceps),Tríceps,Peso corporal,fondos-triceps.png,Cuerpo vertical y codos pegados al cuerpo al bajar.
 Flexiones diamante,Tríceps,Peso corporal,flexiones-diamante.png,Manos juntas bajo el pecho y codos pegados al cuerpo.
-Patada de tríceps,Tríceps,Mancuernas,patada-triceps.png,Codo fijo a la altura del tronco y extiende hasta estirar el brazo.
-Sentadilla con barra,Pierna,Barra,sentadilla-barra.png,Rodillas alineadas con los pies y pecho arriba.
+Patada de tríceps con mancuerna,Tríceps,Mancuernas,patada-triceps.png,Codo fijo a la altura del tronco y extiende hasta estirar el brazo.
+Press cerrado en banca,Tríceps,Barra,press-cerrado.png,Manos algo más juntas que los hombros y codos pegados al cuerpo.
+Extensión de tríceps con cuerda,Tríceps,Polea,triceps-cuerda.png,Codos pegados y abre la cuerda al final.
+Extensión de tríceps a una mano en polea,Tríceps,Polea,triceps-una-mano.png,Codo fijo junto al costado y extiende del todo.
+Extensión sobre la cabeza en polea,Tríceps,Polea,triceps-sobre-cabeza-polea.png,Codos cerca de la cabeza y estira sin arquear la espalda.
+Press francés con mancuernas,Tríceps,Mancuernas,press-frances-mancuernas.png,Codos apuntando al techo y baja las mancuernas a los lados de la cabeza.
+Press francés con barra Z,Tríceps,Barra,press-frances-barra-z.png,Baja la barra hacia la frente sin abrir los codos.
+Fondos en máquina,Tríceps,Máquina,fondos-maquina.png,Espalda recta y codos pegados al cuerpo al empujar.
+Patada de tríceps en polea,Tríceps,Polea,patada-triceps-polea.png,Codo fijo a la altura del tronco y extiende el brazo hacia atrás.
+Press cerrado en Smith,Tríceps,Smith,press-cerrado-en-smith.png,Manos algo más juntas que los hombros y codos pegados al cuerpo.
+Press cerrado con mancuernas,Tríceps,Mancuernas,press-cerrado-con-mancuernas.png,"Mancuernas juntas, codos pegados y empuja en línea recta."
+Press francés en polea,Tríceps,Polea,press-frances-en-polea.png,Tumbado de cara a la polea; baja las manos hacia la frente sin abrir los codos.
+Extensión de tríceps agarre supino en polea,Tríceps,Polea,extension-de-triceps-agarre-supino-en-polea.png,Palmas hacia arriba y codos pegados; extiende del todo.
+Extensión sobre la cabeza con barra Z,Tríceps,Barra,extension-sobre-la-cabeza-con-barra-z.png,Codos cerca de la cabeza y estira sin arquear la espalda.
+Extensión de tríceps en máquina,Tríceps,Máquina,extension-de-triceps-en-maquina.png,Codos alineados con el eje y extiende sin despegar la espalda.
+Fondos en banco con lastre,Tríceps,Peso corporal,fondos-en-banco-con-lastre.png,Domina antes los fondos sin peso; baja hasta unos 90° en los codos.
+Sentadilla trasera con barra,Pierna,Barra,sentadilla-barra.png,Rodillas alineadas con los pies y pecho arriba.
 Sentadilla frontal,Pierna,Barra,sentadilla-frontal.png,Codos altos y tronco vertical durante todo el movimiento.
 Sentadilla goblet,Pierna,Mancuernas,sentadilla-goblet.png,Sujeta la mancuerna al pecho y baja con los codos entre las rodillas.
-Prensa de piernas,Pierna,Máquina,prensa-piernas.png,No despegues la zona lumbar del respaldo ni bloquees las rodillas arriba.
+Prensa de piernas 45°,Pierna,Máquina,prensa-piernas.png,No despegues la zona lumbar del respaldo ni bloquees las rodillas arriba.
 Extensión de cuádriceps,Pierna,Máquina,extension-cuadriceps.png,Extiende sin impulso y baja despacio.
-Zancadas,Pierna,Mancuernas,zancadas.png,"Paso largo, tronco recto y rodilla delantera sobre el pie."
+Zancadas con mancuernas,Pierna,Mancuernas,zancadas.png,"Paso largo, tronco recto y rodilla delantera sobre el pie."
 Sentadilla búlgara,Pierna,Mancuernas,sentadilla-bulgara.png,Pie trasero en el banco y baja con el tronco ligeramente inclinado.
 Sentadilla hack,Pierna,Máquina,sentadilla-hack.png,Espalda apoyada y baja sin que se despeguen los talones.
 Sentadilla con peso corporal,Pierna,Peso corporal,sentadilla-peso-corporal.png,Rodillas siguiendo la línea de los pies y talones en el suelo.
 Sentadilla pistol asistida,Pierna,Peso corporal,sentadilla-pistol.png,"Apóyate si hace falta y baja con control, rodilla alineada con el pie."
+Prensa horizontal,Pierna,Máquina,prensa-horizontal.png,Pies a la anchura de los hombros y no bloquees las rodillas.
+Sentadilla en Smith,Pierna,Smith,sentadilla-smith.png,Pies algo adelantados; baja hasta donde llegues con la espalda neutra.
+Sentadilla sumo,Pierna,Mancuernas,sentadilla-sumo.png,Pies anchos y puntas hacia fuera; baja con el pecho arriba.
+Sentadilla pendular,Pierna,Máquina,sentadilla-pendular.png,"Espalda recta, baja con control y empuja con todo el pie."
+Zancadas caminando,Pierna,Mancuernas,zancadas-caminando.png,"Paso largo, tronco recto y rodilla delantera sobre el pie."
+Zancadas en Smith,Pierna,Smith,zancadas-smith.png,Pie delantero adelantado y baja con la rodilla alineada.
+Subida al cajón,Pierna,Mancuernas,subida-cajon.png,"Empuja con el pie de arriba, sin impulso del de abajo."
+Extensión de cuádriceps a una pierna,Pierna,Máquina,extension-cuadriceps-unilateral.png,Extiende sin impulso y baja despacio.
+Sentadilla con salto,Pierna,Peso corporal,sentadilla-salto.png,Aterriza suave con las rodillas flexionadas.
+Sentadilla con mancuernas,Pierna,Mancuernas,sentadilla-con-mancuernas.png,"Mancuernas a los lados, pecho arriba y rodillas siguiendo los pies."
+Sentadilla búlgara en Smith,Pierna,Smith,sentadilla-bulgara-en-smith.png,Pie trasero en el banco y baja con el tronco ligeramente inclinado.
+Sentadilla búlgara con barra,Pierna,Barra,sentadilla-bulgara-con-barra.png,Pie trasero en el banco y baja con control; empieza con poco peso.
+Prensa de piernas a una pierna,Pierna,Máquina,prensa-de-piernas-a-una-pierna.png,Pie centrado en la plataforma y no bloquees la rodilla arriba.
+Zancadas con barra,Pierna,Barra,zancadas-con-barra.png,"Paso largo, tronco recto y rodilla delantera sobre el pie."
+Zancadas hacia atrás,Pierna,Mancuernas,zancadas-hacia-atras.png,Da el paso atrás y baja con el tronco recto; empuja con el pie delantero.
+Zancada lateral,Pierna,Peso corporal,zancada-lateral.png,Paso lateral con la cadera atrás y la rodilla sobre el pie.
+Zancadas con salto,Pierna,Peso corporal,zancadas-con-salto.png,Cambia de pierna en el aire y aterriza suave.
+Zancadas con peso corporal,Pierna,Peso corporal,zancadas-con-peso-corporal.png,"Paso largo, tronco recto y rodilla delantera sobre el pie."
 Peso muerto rumano,Glúteo y femoral,Barra,peso-muerto-rumano.png,"Cadera atrás, piernas casi rectas y barra pegada al cuerpo."
 Curl femoral tumbado,Glúteo y femoral,Máquina,curl-femoral-tumbado.png,Sube sin levantar la cadera del banco y baja despacio.
 Curl femoral sentado,Glúteo y femoral,Máquina,curl-femoral-sentado.png,Ajusta el respaldo y flexiona sin despegar la espalda.
-Hip thrust,Glúteo y femoral,Barra,hip-thrust.png,Mentón al pecho y aprieta los glúteos arriba sin arquear la espalda.
+Hip thrust con barra,Glúteo y femoral,Barra,hip-thrust.png,Mentón al pecho y aprieta los glúteos arriba sin arquear la espalda.
 Puente de glúteos,Glúteo y femoral,Peso corporal,puente-gluteos.png,Empuja con los talones y aprieta los glúteos arriba.
 Patada de glúteo en polea,Glúteo y femoral,Polea,patada-gluteo-polea.png,"Mueve solo la pierna, sin balancear la cadera ni el tronco."
 Abducción de cadera en máquina,Glúteo y femoral,Máquina,abduccion-maquina.png,Abre las piernas con control y el tronco quieto.
 Aducción de cadera en máquina,Glúteo y femoral,Máquina,aduccion-maquina.png,Cierra las piernas con control y sin rebotar.
+Hip thrust en máquina,Glúteo y femoral,Máquina,hip-thrust-maquina.png,Empuja con los talones y aprieta los glúteos arriba sin arquear la espalda.
+Hip thrust en Smith,Glúteo y femoral,Smith,hip-thrust-smith.png,"Espalda apoyada en el banco, empuja con los talones y aprieta los glúteos."
+Patada de glúteo en máquina,Glúteo y femoral,Máquina,patada-gluteo-maquina.png,"Mueve solo la pierna, sin arquear la zona lumbar."
+Curl femoral de pie,Glúteo y femoral,Máquina,curl-femoral-pie.png,Cadera quieta y flexiona la rodilla sin balancear el cuerpo.
+Peso muerto a una pierna,Glúteo y femoral,Mancuernas,peso-muerto-una-pierna.png,Cadera atrás y espalda neutra; apóyate si pierdes el equilibrio.
+Puente de glúteos a una pierna,Glúteo y femoral,Peso corporal,puente-una-pierna.png,Empuja con el talón y mantén la cadera nivelada.
+Buenos días,Glúteo y femoral,Barra,buenos-dias.png,"Espalda neutra, cadera atrás y rodillas ligeramente flexionadas; usa poco peso."
+Hiperextensión inversa,Glúteo y femoral,Máquina,hiperextension-inversa.png,"Sube las piernas con control hasta alinearlas con el cuerpo, sin balanceo."
+Hip thrust con mancuerna,Glúteo y femoral,Mancuernas,hip-thrust-con-mancuerna.png,Mancuerna sobre la cadera y aprieta los glúteos arriba sin arquear la espalda.
+Hip thrust a una pierna,Glúteo y femoral,Peso corporal,hip-thrust-a-una-pierna.png,Espalda apoyada en el banco; empuja con el talón y mantén la cadera nivelada.
+Peso muerto rumano con mancuernas,Glúteo y femoral,Mancuernas,peso-muerto-rumano-con-mancuernas.png,"Cadera atrás, piernas casi rectas y mancuernas pegadas a las piernas."
+Peso muerto rumano en Smith,Glúteo y femoral,Smith,peso-muerto-rumano-en-smith.png,Cadera atrás y barra pegada al cuerpo con la espalda neutra.
+Curl nórdico,Glúteo y femoral,Peso corporal,curl-nordico.png,Rodillas fijas y baja el cuerpo lo más lento que puedas.
+Abducción de cadera en polea,Glúteo y femoral,Polea,abduccion-de-cadera-en-polea.png,Tobillera en la polea y abre la pierna sin inclinar el tronco.
 Elevación de talones de pie,Gemelo,Máquina,elevacion-talones-pie.png,Sube de puntillas del todo y baja estirando bien.
 Elevación de talones sentado,Gemelo,Máquina,elevacion-talones-sentado.png,Rodillas a 90° y pausa de un segundo arriba.
 Elevación de talones en prensa,Gemelo,Máquina,elevacion-talones-prensa.png,"Mueve solo los tobillos, con el recorrido completo."
+Elevación de talones en Smith,Gemelo,Smith,elevacion-talones-smith.png,Sube de puntillas del todo y baja estirando bien.
+Elevación de talones a una pierna,Gemelo,Peso corporal,elevacion-talones-una-pierna.png,Apóyate en una pared y haz el recorrido completo.
+Elevación de talones con mancuerna,Gemelo,Mancuernas,elevacion-de-talones-con-mancuerna.png,Apoya la punta del pie en un escalón y sube de puntillas del todo.
+Elevación de talones en escalón,Gemelo,Peso corporal,elevacion-de-talones-en-escalon.png,Talones fuera del escalón; sube y baja con recorrido completo.
+Elevación de talones burro,Gemelo,Máquina,elevacion-de-talones-burro.png,Tronco inclinado y sube de puntillas del todo.
 Plancha,Abdomen,Peso corporal,plancha.png,"Cuerpo recto, abdomen apretado y sin hundir la cadera."
 Plancha lateral,Abdomen,Peso corporal,plancha-lateral.png,Codo bajo el hombro y cadera alta.
 Crunch abdominal,Abdomen,Peso corporal,crunch.png,Sube las costillas hacia la pelvis sin tirar del cuello.
@@ -78,13 +213,34 @@ Rueda abdominal,Abdomen,Rueda,rueda-abdominal.png,Abdomen apretado y sin arquear
 Crunch en polea,Abdomen,Polea,crunch-polea.png,Redondea el tronco llevando los codos hacia las rodillas.
 Giros rusos,Abdomen,Peso corporal,giros-rusos.png,"Tronco inclinado y gira desde el torso, no solo los brazos."
 Escaladores,Abdomen,Peso corporal,escaladores.png,Hombros sobre las manos y rodillas al pecho a ritmo controlado.
+Crunch en máquina,Abdomen,Máquina,crunch-maquina.png,"Enrolla el tronco usando el abdomen, no los brazos."
+Elevación de rodillas colgado,Abdomen,Peso corporal,elevacion-rodillas-colgado.png,Sube las rodillas al pecho sin balancearte.
+Bicicleta abdominal,Abdomen,Peso corporal,bicicleta-abdominal.png,Lleva el codo hacia la rodilla contraria sin tirar del cuello.
+Leñador en polea,Abdomen,Polea,lenador-polea.png,"Gira el tronco, no los brazos, de arriba abajo en diagonal."
+Press Pallof,Abdomen,Polea,press-pallof.png,"De lado a la polea, empuja las manos al frente y resiste el giro."
+Plancha con elevación de brazo,Abdomen,Peso corporal,plancha-elevacion-brazo.png,Cadera quieta mientras elevas un brazo.
+Hollow hold,Abdomen,Peso corporal,hollow-hold.png,Zona lumbar pegada al suelo con piernas y hombros elevados.
+Crunch inverso,Abdomen,Peso corporal,crunch-inverso.png,"Sube la pelvis enrollando la zona lumbar, sin balancear las piernas."
+Elevación de piernas en paralelas,Abdomen,Peso corporal,elevacion-de-piernas-en-paralelas.png,Apoya los antebrazos y sube las piernas sin balancearte.
+Giros rusos con disco,Abdomen,Barra,giros-rusos-con-disco.png,Tronco inclinado y gira desde el torso con el disco entre las manos.
+Abdominales en banco declinado,Abdomen,Banco,abdominales-en-banco-declinado.png,Pies sujetos y sube enrollando el tronco sin tirar del cuello.
+Sit-up,Abdomen,Peso corporal,sit-up.png,Sube controlando y baja despacio; no tires del cuello.
 Curl de muñeca,Antebrazo,Mancuernas,curl-muneca.png,Antebrazo apoyado y mueve solo la muñeca.
 Paseo del granjero,Antebrazo,Mancuernas,paseo-granjero.png,Camina erguido con los hombros atrás y agarre firme.
+Curl de muñeca inverso,Antebrazo,Mancuernas,curl-muneca-inverso.png,Antebrazo apoyado con la palma hacia abajo; mueve solo la muñeca.
+Curl de muñeca con barra,Antebrazo,Barra,curl-de-muneca-con-barra.png,Antebrazos apoyados y mueve solo las muñecas.
+Colgarse de la barra,Antebrazo,Peso corporal,colgarse-de-la-barra.png,Agarre firme y hombros activos; aguanta el tiempo que puedas.
 Cinta de correr,Cardio,Máquina,cinta-correr.png,Empieza suave y mantén una postura erguida sin agarrarte a las barras.
 Bicicleta estática,Cardio,Máquina,bicicleta-estatica.png,Ajusta el sillín para que la rodilla quede casi estirada abajo.
 Elíptica,Cardio,Máquina,eliptica.png,Postura erguida y empuja con todo el pie.
 Remo ergómetro,Cardio,Máquina,remo-ergometro.png,"Empuja con las piernas, luego la espalda y al final los brazos."
 Comba,Cardio,Cuerda,comba.png,Saltos pequeños moviendo las muñecas y rodillas flexionadas al caer.
+Caminar en cinta inclinada,Cardio,Máquina,cinta-inclinada.png,Inclinación moderada y sin agarrarte a las barras.
+Escaladora,Cardio,Máquina,escaladora.png,Postura erguida y pisa el escalón entero.
+Bicicleta de spinning,Cardio,Máquina,bicicleta-spinning.png,Ajusta sillín y manillar y mantén la espalda recta.
+Burpees,Cardio,Peso corporal,burpees.png,Ritmo constante y aterriza suave.
+Battle ropes,Cardio,Cuerda,battle-ropes.png,Rodillas flexionadas y ondas continuas con todo el cuerpo.
+Esquí ergómetro,Cardio,Máquina,esqui-ergometro.png,"Tira con los brazos y las caderas a la vez, con la espalda recta."
 Círculos de brazos,Calentamiento,Peso corporal,circulos-brazos.png,Empieza con círculos pequeños y ve ampliándolos.
 Rotaciones de hombro con banda,Calentamiento,Banda,rotaciones-hombro-banda.png,Brazos casi estirados y movimiento lento y controlado.
 Rotaciones de cadera,Calentamiento,Peso corporal,rotaciones-cadera.png,"Círculos amplios con la cadera, sin mover los hombros."
@@ -95,9 +251,19 @@ Zancada con rotación,Calentamiento,Peso corporal,zancada-rotacion.png,Zancada l
 Jumping jacks,Calentamiento,Peso corporal,jumping-jacks.png,Aterriza suave y mantén un ritmo constante.
 Rodillas al pecho,Calentamiento,Peso corporal,rodillas-pecho.png,Sube las rodillas alternas hacia el pecho a ritmo suave.
 Movilidad de columna torácica,Calentamiento,Peso corporal,movilidad-toracica.png,Manos tras la cabeza y gira el tronco sin mover la cadera.
+Pájaro-perro,Calentamiento,Peso corporal,pajaro-perro.png,Extiende brazo y pierna contrarios sin girar la cadera.
+Apertura de pecho con banda,Calentamiento,Banda,apertura-pecho-banda.png,Abre los brazos con la banda y junta los omóplatos.
+Pase de palo por encima de la cabeza,Calentamiento,Banda,pase-de-palo-por-encima-de-la-cabeza.png,Brazos casi rectos y pasa el palo de delante a atrás sin forzar.
+Zancada profunda con giro,Calentamiento,Peso corporal,zancada-profunda-con-giro.png,Baja el codo hacia el pie delantero y gira el tronco hacia arriba.
 Estiramiento de pecho en puerta,Estiramiento,Peso corporal,estiramiento-pecho.png,Antebrazo apoyado y gira el tronco despacio hasta notar una tensión suave.
 Estiramiento de cuádriceps,Estiramiento,Peso corporal,estiramiento-cuadriceps.png,Talón hacia el glúteo y rodillas juntas.
 Estiramiento de femoral,Estiramiento,Peso corporal,estiramiento-femoral.png,Espalda recta y flexiona desde la cadera.
 Estiramiento de hombro cruzado,Estiramiento,Peso corporal,estiramiento-hombro.png,Lleva el brazo cruzado al pecho y presiona suavemente con el otro.
 Postura del niño,Estiramiento,Peso corporal,postura-nino.png,Siéntate sobre los talones y estira los brazos al frente.
 Estiramiento de flexor de cadera,Estiramiento,Peso corporal,estiramiento-flexor-cadera.png,Rodilla trasera al suelo y empuja la cadera hacia delante.
+Estiramiento de tríceps,Estiramiento,Peso corporal,estiramiento-triceps.png,Codo flexionado detrás de la cabeza y empuja suavemente.
+Estiramiento de gemelo,Estiramiento,Peso corporal,estiramiento-gemelo.png,Talón en el suelo y empuja la pared.
+Estiramiento de glúteo (figura 4),Estiramiento,Peso corporal,estiramiento-gluteo.png,Tobillo sobre la rodilla contraria y acerca la pierna al pecho.
+Estiramiento de dorsal,Estiramiento,Peso corporal,estiramiento-dorsal.png,"Agárrate a un punto firme, siéntate hacia atrás y alarga la espalda."
+Estiramiento de bíceps,Estiramiento,Peso corporal,estiramiento-biceps.png,Brazo estirado hacia atrás con la palma hacia abajo; gira el tronco suavemente.
+Estiramiento de aductores,Estiramiento,Peso corporal,estiramiento-aductores.png,"Piernas abiertas y desplaza el peso a un lado, sin rebotar."

@@ -79,6 +79,8 @@ export function tipoPeso(ex) {
       return { ...base, cabecera: 'Kg total', nota: 'Peso total, con la barra incluida.' };
     case 'Peso corporal':
       return { ...base, cabecera: '+ Kg', nota: 'Lastre extra. Déjalo vacío si no usas peso.', opcional: true };
+    case 'Smith':
+      return { ...base, cabecera: 'Kg discos', nota: 'Peso de los discos que añades; la barra de la Smith pesa distinto según la máquina.' };
     case 'Máquina':
     case 'Polea':
       return { ...base, nota: 'Elige kg o placas.', unidades: true };
@@ -184,4 +186,119 @@ export function ordenarAlternativas(lista, actual) {
     const pb = b.equipo === actual.equipo ? 1 : 0;
     return pa !== pb ? pa - pb : a.nombre.localeCompare(b.nombre, 'es');
   });
+}
+
+// ---- Búsqueda, sugerencias y comparación de periodos ---------------------------------
+
+/** Todas las palabras de la búsqueda deben aparecer (sin tildes ni mayúsculas). */
+export function coincide(texto, consulta) {
+  const t = norm(texto);
+  return norm(consulta).split(/\s+/).filter(Boolean).every((palabra) => t.includes(palabra));
+}
+
+/**
+ * Sugerencia gratuita de doble progresión a partir de la última vez.
+ * Si llegaste a 12 repeticiones con el peso más alto: sube el peso y vuelve a 8.
+ * Si no: mismo peso y una repetición más. Es solo una guía.
+ */
+export function sugerencia(ant, ex) {
+  if (!ant || !ant.length || ex.grupo === 'Cardio') return null;
+  const pesoMax = Math.max(...ant.map((s) => s.peso || 0));
+  const enTope = ant.filter((s) => (s.peso || 0) === pesoMax);
+  const repsMin = Math.min(...enTope.map((s) => s.reps));
+  const placas = ant[0].unidad === 'placas';
+  const unidad = placas ? 'pl' : 'kg';
+  const paso = placas ? 1 : ex.equipo === 'Mancuernas' ? 2 : 2.5;
+  if (pesoMax === 0) { // peso corporal
+    if (repsMin >= 20) return { peso: 0, reps: repsMin, texto: 'Añade un poco de lastre', motivo: 'Ya haces 20 o más repeticiones.' };
+    return { peso: 0, reps: repsMin + 1, texto: `${repsMin + 1} repeticiones`, motivo: 'Una repetición más que la última vez.' };
+  }
+  if (repsMin >= 12) {
+    return { peso: pesoMax + paso, reps: 8, texto: `${fmtNum(pesoMax + paso)} ${unidad} × 8`, motivo: 'Llegaste a 12 repeticiones: sube el peso y vuelve a 8.' };
+  }
+  return { peso: pesoMax, reps: repsMin + 1, texto: `${fmtNum(pesoMax)} ${unidad} × ${repsMin + 1}`, motivo: 'Mismo peso y una repetición más que la última vez.' };
+}
+
+export const PERIODOS = [
+  ['sem0', 'Esta semana'], ['sem1', 'Semana pasada'], ['sem2', 'Hace 2 semanas'], ['sem3', 'Hace 3 semanas'],
+  ['mes0', 'Este mes'], ['mes1', 'Mes pasado'],
+];
+
+function lunesDe(fecha) {
+  const d = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+}
+
+/** [desde, hasta) de un periodo: semanas de lunes a domingo, o meses naturales. */
+export function rangoPeriodo(clave, ahora = new Date()) {
+  const n = Number(clave.slice(3));
+  if (clave.startsWith('sem')) {
+    const desde = lunesDe(ahora);
+    desde.setDate(desde.getDate() - 7 * n);
+    const hasta = new Date(desde);
+    hasta.setDate(hasta.getDate() + 7);
+    return [desde, hasta];
+  }
+  return [new Date(ahora.getFullYear(), ahora.getMonth() - n, 1), new Date(ahora.getFullYear(), ahora.getMonth() - n + 1, 1)];
+}
+
+/** Resumen de un periodo: nº de entrenos y, por ejercicio, mejor fuerza estimada, volumen y sesiones. */
+export function resumenPeriodo(sets, entrenosPorId, [desde, hasta]) {
+  const entrenos = new Set();
+  const porEjercicio = new Map();
+  for (const s of sets) {
+    const w = entrenosPorId.get(s.workout_id);
+    if (!w || !w.fin) continue;
+    const t = new Date(w.inicio).getTime();
+    if (t < desde.getTime() || t >= hasta.getTime()) continue;
+    entrenos.add(w.id);
+    let r = porEjercicio.get(s.exercise_id);
+    if (!r) { r = { rm: 0, volumen: 0, ids: new Set() }; porEjercicio.set(s.exercise_id, r); }
+    r.rm = Math.max(r.rm, epley(s.peso, s.reps));
+    r.volumen += (s.peso || 0) * s.reps;
+    r.ids.add(w.id);
+  }
+  for (const r of porEjercicio.values()) { r.sesiones = r.ids.size; delete r.ids; }
+  return { entrenos: entrenos.size, porEjercicio };
+}
+
+/** Compara dos resúmenes. cambioRM y cambioVol son null si falta algún lado. */
+export function compararPeriodos(a, b) {
+  const ids = new Set([...a.porEjercicio.keys(), ...b.porEjercicio.keys()]);
+  const filas = [...ids].map((id) => {
+    const x = a.porEjercicio.get(id) || null;
+    const y = b.porEjercicio.get(id) || null;
+    return { id, a: x, b: y, cambioRM: x && y ? pct(x.rm, y.rm) : null, cambioVol: x && y ? pct(x.volumen, y.volumen) : null };
+  });
+  const cambios = filas.map((f) => f.cambioRM).filter((c) => c !== null);
+  return { filas, mediaRM: cambios.length ? cambios.reduce((t, c) => t + c, 0) / cambios.length : null };
+}
+
+/**
+ * Tu mejora de los últimos días: media del cambio de fuerza estimada entre la primera y la última
+ * sesión de cada ejercicio con al menos 2 sesiones en el periodo. null si no hay datos.
+ */
+export function mejoraPeriodo(sets, entrenosPorId, dias = 30, ahora = new Date()) {
+  const desde = ahora.getTime() - dias * 86400000;
+  const porEj = new Map();
+  for (const s of sets) {
+    const w = entrenosPorId.get(s.workout_id);
+    if (!w || !w.fin) continue;
+    const t = new Date(w.inicio).getTime();
+    if (t < desde) continue;
+    if (!porEj.has(s.exercise_id)) porEj.set(s.exercise_id, new Map());
+    const sesiones = porEj.get(s.exercise_id);
+    const previa = sesiones.get(w.id) || { t, rm: 0 };
+    previa.rm = Math.max(previa.rm, epley(s.peso, s.reps));
+    sesiones.set(w.id, previa);
+  }
+  const cambios = [];
+  for (const sesiones of porEj.values()) {
+    if (sesiones.size < 2) continue;
+    const lista = [...sesiones.values()].sort((a, b) => a.t - b.t);
+    const c = pct(lista[lista.length - 1].rm, lista[0].rm);
+    if (c !== null) cambios.push(c);
+  }
+  return cambios.length ? cambios.reduce((t, c) => t + c, 0) / cambios.length : null;
 }

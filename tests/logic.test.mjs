@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {
   epley, mejorRM, fmtNum, parseNum, mmss, tiempo, fmtFecha, pct, fmtPct, tipoPeso, norm, escapar,
   hace, edad, sesionesDeEjercicio, cambioSesion, recomendacion, filtrarPorRango, puntosGrafica, fmtFechaLarga, ordenarAlternativas,
+  coincide, sugerencia, rangoPeriodo, resumenPeriodo, compararPeriodos, mejoraPeriodo,
 } from '../js/logic.js';
-import { EJERCICIOS } from '../js/ejercicios.js';
+import { EJERCICIOS, RENOMBRES } from '../js/ejercicios.js';
 
 assert.equal(epley(24, 10), 32);
 assert.equal(mejorRM([{ peso: 24, reps: 8 }, { peso: 22, reps: 10 }]), Math.max(24 * (1 + 8 / 30), 22 * (1 + 10 / 30)));
@@ -81,13 +82,73 @@ const alts = ordenarAlternativas([
 ], act);
 assert.deepEqual(alts.map((x) => x.nombre), ['Z', 'A', 'B']);
 
+// ---- Búsqueda, sugerencias y periodos ----
+assert.equal(coincide('Press inclinado en máquina', 'press inclinado maquina'), true);
+assert.equal(coincide('Press inclinado en máquina', 'declinado'), false);
+assert.equal(coincide('Curl con barra Bíceps Barra', 'biceps'), true);
+assert.equal(coincide('x', ''), true);
+assert.equal(tipoPeso({ equipo: 'Smith', grupo: 'Pecho' }).cabecera, 'Kg discos');
+
+const press = { equipo: 'Barra', grupo: 'Pecho' };
+assert.deepEqual(sugerencia([{ peso: 60, reps: 8 }, { peso: 60, reps: 9 }], press), { peso: 60, reps: 9, texto: '60 kg × 9', motivo: 'Mismo peso y una repetición más que la última vez.' });
+assert.equal(sugerencia([{ peso: 60, reps: 12 }, { peso: 60, reps: 12 }], press).texto, '62,5 kg × 8');
+assert.equal(sugerencia([{ peso: 24, reps: 12 }], { equipo: 'Mancuernas', grupo: 'Pecho' }).texto, '26 kg × 8');
+assert.equal(sugerencia([{ peso: 40, reps: 12, unidad: 'placas' }], { equipo: 'Máquina', grupo: 'Pecho' }).texto, '41 pl × 8');
+assert.equal(sugerencia([{ peso: 0, reps: 10 }], { equipo: 'Peso corporal', grupo: 'Pecho' }).texto, '11 repeticiones');
+assert.equal(sugerencia([], press), null);
+assert.equal(sugerencia([{ peso: 0, reps: 20 }], { equipo: 'Máquina', grupo: 'Cardio' }), null);
+
+const hoyRef = new Date('2026-11-26T12:00:00'); // jueves
+const [s0d, s0h] = rangoPeriodo('sem0', hoyRef);
+assert.equal(s0d.getDay(), 1); // lunes
+assert.equal(s0d.getDate(), 23);
+assert.equal(s0h.getDate(), 30);
+assert.equal(rangoPeriodo('sem1', hoyRef)[0].getDate(), 16);
+assert.equal(rangoPeriodo('mes0', hoyRef)[0].getMonth(), 10);
+assert.equal(rangoPeriodo('mes1', hoyRef)[0].getMonth(), 9);
+
+const ents = new Map([
+  [1, { id: 1, inicio: '2026-11-17T10:00:00', fin: 'x' }], // semana pasada
+  [2, { id: 2, inicio: '2026-11-24T10:00:00', fin: 'x' }], // esta semana
+  [3, { id: 3, inicio: '2026-11-25T10:00:00', fin: 'x' }], // esta semana
+]);
+const setsC = [
+  { workout_id: 1, exercise_id: 7, peso: 60, reps: 8 }, { workout_id: 2, exercise_id: 7, peso: 62.5, reps: 8 },
+  { workout_id: 3, exercise_id: 7, peso: 60, reps: 8 }, { workout_id: 2, exercise_id: 9, peso: 20, reps: 10 },
+];
+const A = resumenPeriodo(setsC, ents, rangoPeriodo('sem0', hoyRef));
+const B = resumenPeriodo(setsC, ents, rangoPeriodo('sem1', hoyRef));
+assert.equal(A.entrenos, 2);
+assert.equal(B.entrenos, 1);
+assert.equal(A.porEjercicio.get(7).sesiones, 2);
+assert.equal(A.porEjercicio.get(7).volumen, 62.5 * 8 + 60 * 8);
+const cmp = compararPeriodos(A, B);
+assert.equal(cmp.filas.length, 2);
+assert.equal(cmp.filas.find((f) => f.id === 9).cambioRM, null); // solo está en un periodo
+assert.equal(cmp.filas.find((f) => f.id === 7).cambioRM.toFixed(1), '4.2');
+assert.equal(cmp.mediaRM.toFixed(1), '4.2');
+const hoyMej = new Date('2026-11-26T12:00:00');
+assert.equal(mejoraPeriodo(setsC, ents, 30, hoyMej).toFixed(1), '0.0'); // 60x8 -> 60x8 (primera y última sesión)
+assert.equal(mejoraPeriodo([setsC[0]], ents, 30, hoyMej), null);
+
 // Datos de ejercicios
-assert.equal(EJERCICIOS.length, 102);
-assert.equal(new Set(EJERCICIOS.map((e) => e[0])).size, 102, 'nombres repetidos');
-assert.equal(new Set(EJERCICIOS.map((e) => e[4])).size, 102, 'archivos de imagen repetidos');
+const nombres = new Set(EJERCICIOS.map((e) => e[0]));
+assert.ok(EJERCICIOS.length >= 250, `solo hay ${EJERCICIOS.length} ejercicios`);
+assert.equal(nombres.size, EJERCICIOS.length, 'nombres repetidos');
+assert.equal(new Set(EJERCICIOS.map((e) => e[4])).size, EJERCICIOS.length, 'archivos de imagen repetidos');
 for (const e of EJERCICIOS) {
   assert.equal(e.length, 5);
   assert.ok(e.every((x) => typeof x === 'string' && x.length > 0), e[0]);
   assert.match(e[4], /^[a-z0-9-]+$/);
 }
+for (const [viejo, nuevo] of RENOMBRES) {
+  assert.ok(nombres.has(nuevo), `falta el nombre nuevo ${nuevo}`);
+  assert.ok(!nombres.has(viejo), `el nombre viejo ${viejo} sigue en la lista`);
+}
+// Variantes que pidió el usuario
+for (const n of [
+  'Press de pecho en máquina (horizontal)', 'Press inclinado en máquina', 'Press declinado en máquina',
+  'Press militar de pie con barra', 'Press militar sentado con barra', 'Press militar con mancuernas de pie', 'Press de hombros con mancuernas (sentado)',
+  'Curl predicador con barra', 'Curl predicador con barra Z', 'Curl predicador con mancuerna', 'Curl predicador en máquina', 'Curl predicador en polea',
+]) assert.ok(nombres.has(n), `falta ${n}`);
 console.log('Todas las pruebas pasan.');
