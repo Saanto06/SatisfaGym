@@ -1,7 +1,8 @@
 // Arranque de la app: rutas, botones, actualizaciones y modo sin conexión.
 import * as DB from './db.js';
 import { EJERCICIOS, RENOMBRES } from './ejercicios.js';
-import { S, $, esc, meta, toast, pintar, liberarUrls, cargarEjercicios, PESA } from './estado.js';
+import { S, $, esc, meta, toast, pintar, liberarUrls, cargarEjercicios, entrenoEnCurso, PESA } from './estado.js';
+import { tiempo, esEntrenoLargo, clasificarGesto } from './logic.js';
 import * as entreno from './entreno.js';
 import * as datos from './datos.js';
 import * as sonido from './sonido.js';
@@ -35,11 +36,56 @@ async function route() {
     console.error(err);
     pintar(`<main class="pantalla"><h1>Algo ha fallado</h1><p>${esc(err.message)}</p><a class="btn negro" href="#/">Volver al inicio</a></main>`);
   }
+  await refrescarBanner();
 }
 S.route = route;
 
+// ---- Aviso del entreno en curso -------------------------------------------------------
+// Sale en todas las pantallas menos en las del propio entreno, con el tiempo en marcha.
+async function refrescarBanner() {
+  try {
+    const [ruta, arg] = location.hash.replace(/^#\/?/, '').split('/');
+    const enFlujo = ruta === 'entreno' || ruta === 'terminar' || (ruta === 'biblioteca' && (arg === 'anadir' || arg === 'cambiar'));
+    const caja = $('banner-entreno');
+    const w = enFlujo ? null : await entrenoEnCurso();
+    if (!w) {
+      caja.hidden = true;
+      caja.innerHTML = '';
+      document.body.classList.remove('con-banner');
+      S.bannerInicio = null;
+      return;
+    }
+    const rutina = w.routine_id ? await DB.get('routines', w.routine_id) : null;
+    S.bannerInicio = new Date(w.inicio).getTime();
+    S.bannerLargo = esEntrenoLargo(w.inicio);
+    caja.hidden = false;
+    caja.className = S.bannerLargo ? 'largo' : '';
+    caja.innerHTML = `<div class="banner-dentro">
+      <a class="banner-link" href="#/entreno" aria-label="Volver al entreno en curso">
+        <span class="punto" aria-hidden="true"></span>
+        <span class="banner-texto"><b>Entreno en curso</b><small>${esc(rutina ? rutina.nombre : 'Rutina rápida')}${S.bannerLargo ? ' · ¿Sigue en marcha?' : ''}</small></span>
+        <span class="banner-tiempo" id="banner-tiempo">${tiempo((Date.now() - S.bannerInicio) / 1000)}</span>
+      </a>
+      ${S.bannerLargo ? '<button class="banner-terminar" data-act="terminar">Terminar</button>' : ''}
+    </div>`;
+    document.body.classList.add('con-banner');
+  } catch (err) {
+    console.warn('No se pudo mostrar el aviso del entreno:', err);
+  }
+}
+
+function tictacBanner() {
+  if (!S.bannerInicio) return;
+  const t = $('banner-tiempo');
+  if (t) t.textContent = tiempo((Date.now() - S.bannerInicio) / 1000);
+  if ((Date.now() - S.bannerInicio >= 3 * 3600 * 1000) !== S.bannerLargo) refrescarBanner();
+}
+
 // ---- Eventos globales ------------------------------------------------------------
 document.addEventListener('click', async (ev) => {
+  if (!ev.target.closest('.borrar-serie')) {
+    document.querySelectorAll('.fila-wrap.abierta').forEach((f) => f.classList.remove('abierta'));
+  }
   const el = ev.target.closest('[data-act]');
   if (!el || bloqueo || el.disabled) return;
   const accion = ACCIONES[el.dataset.act];
@@ -59,10 +105,16 @@ document.addEventListener('input', (ev) => {
   if (ev.target.id === 'bib-q') {
     S.filtro.q = ev.target.value;
     entreno.refrescarBiblioteca();
+  } else if (ev.target.closest && ev.target.closest('.fila')) {
+    entreno.registrarEscritura(ev.target); // lo que escribes no se pierde al guardar otra serie
   }
 });
 
 document.addEventListener('change', (ev) => {
+  if (ev.target.closest && ev.target.dataset && ev.target.dataset.campo && ev.target.closest('.fila')) {
+    entreno.persistirBorrador();
+    return;
+  }
   const manejar = CAMBIOS[ev.target.id];
   if (!manejar) return;
   const campo = ev.target;
@@ -70,6 +122,28 @@ document.addEventListener('change', (ev) => {
     .catch((err) => { console.error(err); toast(`Algo ha fallado: ${err.message}`); })
     .finally(() => { if (campo.type === 'file') campo.value = ''; });
 });
+
+// Arrastres: cambiar de ejercicio, enseñar "borrar" en una serie y cerrar el panel de configuración.
+let toque = null;
+document.addEventListener('touchstart', (ev) => {
+  const t = ev.changedTouches && ev.changedTouches[0];
+  toque = t ? { x0: t.clientX, y0: t.clientY, objetivo: ev.target } : null;
+}, { passive: true });
+document.addEventListener('touchend', (ev) => {
+  const t = ev.changedTouches && ev.changedTouches[0];
+  if (!toque || !t) return;
+  const g = { ...toque, x1: t.clientX, y1: t.clientY };
+  toque = null;
+  alGesto(g).catch((err) => console.error(err));
+}, { passive: true });
+
+async function alGesto(g) {
+  if (document.querySelector('.drawer.abierto')) {
+    if (clasificarGesto(g.x1 - g.x0, g.y1 - g.y0, g.x0) === 'derecha') await ACCIONES.menuDatos();
+    return;
+  }
+  await entreno.procesarGesto(g);
+}
 
 // El primer toque desbloquea el audio del navegador (hace falta para que suene el ping).
 document.addEventListener('pointerdown', () => sonido.desbloquear(), { passive: true });
@@ -133,6 +207,8 @@ async function iniciar() {
   sonido.configurar(await meta('sonido', true));
   registrarSW();
   window.addEventListener('hashchange', route);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescarBanner(); });
+  setInterval(tictacBanner, 1000);
   await route();
 }
 

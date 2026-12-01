@@ -1,6 +1,6 @@
 // Service worker: guarda la app para que abra sin conexión.
 // IMPORTANTE: al publicar una versión nueva, cambia VERSION aquí y en js/app.js.
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const CACHE = `gym-${VERSION}`;
 
 const ARCHIVOS = [

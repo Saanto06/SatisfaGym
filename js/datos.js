@@ -14,6 +14,7 @@ import { cifrar, descifrar, comprimirImagen } from './fotos.js';
 import { crearPDF, informeBloques } from './pdf.js';
 import * as sonido from './sonido.js';
 
+const MENU_ICONO = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 const TIPOS_MEDIDA = [['Peso', 'kg'], ['Cintura', 'cm'], ['Pecho', 'cm'], ['Brazo', 'cm'], ['Muslo', 'cm']];
 const OBJETIVOS = ['Ganar músculo', 'Ganar fuerza', 'Perder grasa', 'Salud y bienestar'];
 const RANGOS = [['semana', 'Semana'], ['mes', 'Mes'], ['3meses', '3 meses'], ['todo', 'Todo']];
@@ -235,7 +236,8 @@ async function datosInicio() {
   const accion = (act, titulo, sub2, clase = '') => `<button class="fila-menu ${clase}" data-act="${act}"><span><b>${titulo}</b><small>${sub2}</small></span><span aria-hidden="true">›</span></button>`;
 
   pintar(`<main class="pantalla">
-    <header class="cab"><div><p class="marca">${APP}</p><h1>Mis datos</h1></div></header>
+    <header class="cab"><div><p class="marca">${APP}</p><h1>Mis datos</h1></div>
+      <button class="icono-menu" id="btn-menu" data-act="menuDatos" aria-label="Configuración" aria-haspopup="dialog" aria-expanded="${abierto}">${MENU_ICONO}</button></header>
     ${privacidad()}
 
     <div class="tarjeta">
@@ -257,10 +259,9 @@ async function datosInicio() {
       <p style="margin-top:10px"><a href="#/cuaderno/comparar">Comparar semanas ›</a></p>
     </div>
 
-    <button class="desplegable" id="btn-menu" data-act="menuDatos" aria-expanded="${abierto}" aria-controls="menu-datos">
-      <span>Configuración</span><span aria-hidden="true">${abierto ? '▴' : '▾'}</span>
-    </button>
-    <div id="menu-datos" class="menu"${abierto ? '' : ' hidden'}>
+    ${abierto ? `<div class="drawer-fondo" data-act="menuDatos"></div>
+    <aside class="drawer abierto" id="menu-datos" role="dialog" aria-modal="true" aria-label="Configuración">
+      <div class="drawer-cab"><h2>Configuración</h2><button class="icono-menu" data-act="menuDatos" aria-label="Cerrar configuración">✕</button></div>
       <div class="menu-privacidad">${privacidad('Se guardan solo en este móvil.')}</div>
       ${fila('#/datos/medidas', 'Medidas', 'Peso, cintura, pecho, brazo y muslo')}
       ${fila('#/datos/fotos', 'Fotos privadas', 'Solo en tu móvil, cifradas')}
@@ -270,7 +271,7 @@ async function datosInicio() {
       ${fila('#/datos/privacidad', 'Privacidad', 'Qué se guarda y dónde')}
       ${fila('#/datos/cuenta', 'Cuenta y amigos', 'Próximamente')}
       ${accion('borrarTodo', 'Borrar todos mis datos', 'No se puede deshacer', 'peligro')}
-    </div>
+    </aside>` : ''}
     <p class="apagado chico" style="margin-top:16px">${APP} · versión ${VERSION} (beta)</p>
   </main>${tabbar('datos')}`);
 }
@@ -419,7 +420,7 @@ async function guardarArchivoPDF() {
     meta('perfil', {}), DB.getAll('measures'), DB.getAll('workouts'), DB.getAll('sets'),
   ]);
   const bytes = crearPDF(informeBloques({ perfil, medidas, entrenos, sets, porId: S.porId }));
-  const archivo = new File([bytes], `satisfagym-datos-${new Date().toISOString().slice(0, 10)}.pdf`, { type: 'application/pdf' });
+  const archivo = new File([bytes], `notesgym-datos-${new Date().toISOString().slice(0, 10)}.pdf`, { type: 'application/pdf' });
   if (await entregarArchivo(archivo, `${APP}: mis datos de entrenamiento`)) toast('PDF listo');
 }
 
@@ -536,7 +537,7 @@ const acciones = {
 
   async exportar() {
     const copia = { formato: 'gym-copia', version: 3, app: `${APP} ${VERSION}`, fecha: new Date().toISOString(), ...(await DB.exportarTodo()) };
-    const archivo = new File([JSON.stringify(copia)], `satisfagym-copia-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
+    const archivo = new File([JSON.stringify(copia)], `notesgym-copia-${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' });
     if (!(await entregarArchivo(archivo, `Copia de seguridad de ${APP}`))) return;
     await setMeta('ultima_copia', Date.now());
     toast('Copia guardada');

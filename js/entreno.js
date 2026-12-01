@@ -6,10 +6,12 @@ import {
 } from './estado.js';
 import {
   SENSACIONES, MOLESTIAS, fmtNum, parseNum, mmss, tiempo, hace, tipoPeso, norm, ordenarAlternativas, coincide, sugerencia,
+  estadoEjercicio, filasPorDefecto, renumerarTrasBorrar, desplazarBorrador, clasificarGesto,
 } from './logic.js';
 import { ping, pingDescanso } from './sonido.js';
 import { comprimirImagen, TAM_MAX_VIDEO } from './fotos.js';
 
+const TRASH = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
 const EQUIPOS = ['Barra', 'Mancuernas', 'Máquina', 'Smith', 'Polea', 'Peso corporal', 'Banco', 'Banda', 'Cuerda', 'Rueda'];
 const MARCAS = ['Technogym', 'Matrix', 'Life Fitness', 'Hammer Strength', 'Panatta', 'Gymleco', 'Salter', 'Otra'];
 
@@ -96,42 +98,61 @@ async function entreno() {
   const hoy = todas.filter((s) => s.exercise_id === ex.id).sort((a, b) => a.num_serie - b.num_serie);
   const tp = tipoPeso(ex);
   const unidad = (w.unidades || {})[ex.id] || 'kg';
-  const nFilas = Math.max(3, ant.length, hoy.reduce((m, s) => Math.max(m, s.num_serie), 0), S.filasExtra[`${w.id}-${ex.id}`] || 0);
+  const maxHecha = hoy.reduce((m, x) => Math.max(m, x.num_serie), 0);
+  if (!w.filas) w.filas = {};
+  if (!w.borr) w.borr = {};
+  if (w.filas[ex.id] === undefined) { // número de filas de este ejercicio: se guarda para poder quitar y añadir
+    w.filas[ex.id] = filasPorDefecto(ant.length, maxHecha);
+    await DB.put('workouts', w);
+  }
+  const nFilas = Math.max(w.filas[ex.id], maxHecha);
   S.filasVisibles = nFilas;
+  const borr = w.borr[ex.id] || {};
   const ultimoPeso = hoy.length ? hoy[hoy.length - 1].peso : null;
+  const campoPeso = (p) => (p == null || (tp.opcional && p === 0) ? '' : fmtNum(p));
 
   let filas = '';
   let marcada = false;
   for (let n = 1; n <= nFilas; n++) {
-    const hecha = hoy.find((s) => s.num_serie === n);
+    const hecha = hoy.find((x) => x.num_serie === n);
     const a = ant[n - 1];
+    const escrito = borr[n] || {};
     let clase = 'fila';
     if (hecha) clase += n === S.destello ? ' hecha nueva' : ' hecha';
     else if (!marcada) { clase += ' actual'; marcada = true; }
-    const pesoBase = hecha ? hecha.peso : (ultimoPeso ?? (a ? a.peso : null));
-    const pesoTxt = pesoBase == null || (tp.opcional && pesoBase === 0) ? '' : fmtNum(pesoBase);
+    // Lo que escribes tú manda: solo se sugiere el peso si no hay nada escrito.
+    const sugerido = ultimoPeso ?? (a ? a.peso : null);
+    const pesoTxt = hecha ? campoPeso(hecha.peso) : (escrito.peso !== undefined ? escrito.peso : campoPeso(sugerido));
+    const repsTxt = hecha ? String(hecha.reps) : (escrito.reps !== undefined ? escrito.reps : '');
     const antTxt = a ? (a.peso ? `${fmtNum(a.peso)} × ${a.reps}` : `${a.reps}`) : '—';
     const ro = hecha ? ' readonly' : '';
-    filas += `<div class="${clase}" data-n="${n}">
-      <div class="n">${n}</div>
-      <div class="ant">${antTxt}</div>
-      <input inputmode="decimal" autocomplete="off" aria-label="Peso, serie ${n}" value="${pesoTxt}" placeholder="${a && a.peso ? fmtNum(a.peso) : ''}"${ro}>
-      <input inputmode="numeric" autocomplete="off" aria-label="${tp.reps === 'Min' ? 'Minutos' : 'Repeticiones'}, serie ${n}" value="${hecha ? hecha.reps : ''}" placeholder="${a ? a.reps : ''}"${ro}>
-      <button class="ok" data-act="serie" data-n="${n}" aria-label="${hecha ? `Deshacer serie ${n}` : `Guardar serie ${n}`}">${CHECK}</button>
+    filas += `<div class="fila-wrap" data-n="${n}">
+      <div class="${clase}" data-n="${n}">
+        <div class="n">${n}</div>
+        <div class="ant">${antTxt}</div>
+        <input data-campo="peso" inputmode="decimal" autocomplete="off" aria-label="Peso, serie ${n}" value="${esc(pesoTxt)}" placeholder="${a && a.peso ? fmtNum(a.peso) : ''}"${ro}>
+        <input data-campo="reps" inputmode="numeric" autocomplete="off" aria-label="${tp.reps === 'Min' ? 'Minutos' : 'Repeticiones'}, serie ${n}" value="${esc(repsTxt)}" placeholder="${a ? a.reps : ''}"${ro}>
+        <button class="ok" data-act="serie" data-n="${n}" aria-label="${hecha ? `Deshacer serie ${n}` : `Guardar serie ${n}`}">${CHECK}</button>
+      </div>
+      <button class="borrar-serie" data-act="borrarSerie" data-n="${n}" aria-label="Borrar serie ${n}">${TRASH}</button>
     </div>`;
   }
 
   const conteo = new Map();
-  for (const s of todas) conteo.set(s.exercise_id, (conteo.get(s.exercise_id) || 0) + 1);
-  const hechos = w.ejercicios.filter((id) => conteo.get(id)).length;
+  for (const x of todas) conteo.set(x.exercise_id, (conteo.get(x.exercise_id) || 0) + 1);
+  const totalDe = (id) => (w.filas || {})[id] ?? Math.max(3, conteo.get(id) || 0);
+  const estadoDe = (id) => estadoEjercicio(conteo.get(id) || 0, totalDe(id));
+  const hechos = w.ejercicios.filter((id) => estadoDe(id) === 'hecho').length; // solo cuenta si están TODAS las series
   const n = w.ejercicios.length;
   const tiles = w.ejercicios.map((id, i) => {
     const e = S.porId.get(id);
-    const estado = i === w.idx ? 'ahora' : (conteo.get(id) ? 'hecho' : 'falta');
-    const etiqueta = { ahora: 'Ahora', hecho: 'Hecho', falta: 'Falta' }[estado];
+    const real = estadoDe(id);
+    const estado = i === w.idx ? 'ahora' : real;
+    const etiqueta = estado === 'parcial' ? `${conteo.get(id)}/${totalDe(id)}` : { ahora: 'Ahora', hecho: 'Hecho', falta: 'Falta' }[estado];
+    const nombreEstado = estado === 'parcial' ? `parcial, ${conteo.get(id)} de ${totalDe(id)} series` : etiqueta.toLowerCase();
     const dentro = e && e.imagen ? `<img class="ej-img" src="${esc(e.imagen)}" alt="">` : `<span class="ej-img ph" aria-hidden="true">${PESA}</span>`;
-    return `<div class="casilla"><button class="tile ${estado}" data-act="ir" data-i="${i}" aria-label="Ejercicio ${i + 1}, ${esc(e ? e.nombre : '')}, ${etiqueta.toLowerCase()}">
-      ${dentro}<span class="num-ej">${i + 1}</span>${estado === 'hecho' ? `<span class="visto">${CHECK_MINI}</span>` : ''}</button>
+    return `<div class="casilla"><button class="tile ${estado}" data-act="ir" data-i="${i}" aria-label="Ejercicio ${i + 1}, ${esc(e ? e.nombre : '')}, ${nombreEstado}">
+      ${dentro}<span class="num-ej">${i + 1}</span>${real === 'hecho' ? `<span class="visto">${CHECK_MINI}</span>` : ''}</button>
       <span class="est ${estado}">${etiqueta}</span></div>`;
   }).join('');
 
@@ -154,6 +175,7 @@ async function entreno() {
       <div><a class="atras" href="#/">‹ ${esc(nombreEntreno)}</a><h1>${esc(ex.nombre)}</h1></div>
       <div class="tiempo"><small>Tiempo</small><b id="tiempo">00:00</b><br><button class="enlace" data-act="terminar">Terminar</button></div>
     </header>
+    <p class="pista">‹ Desliza para cambiar de ejercicio ›</p>
     ${nota ? `<div class="nota"><b>Para la próxima vez:</b> ${esc(nota)}</div>` : ''}
     <div class="fila-ej">
       ${img(ex, 56)}
@@ -332,7 +354,9 @@ async function terminar() {
     <div class="miniaturas">${miniaturas}<button class="miniatura mas" data-act="anadirMedia" aria-label="Añadir foto o vídeo">+</button></div>
     <input id="media-in" type="file" accept="image/*,video/*" multiple hidden>
     ${w.routine_id ? '' : `<label class="check"><input type="checkbox" id="f-rutina"${f.comoRutina ? ' checked' : ''}> Guardar estos ejercicios como rutina nueva</label>`}
-    <div style="margin-top:16px"><button class="btn negro" data-act="guardarEntreno">Guardar entreno</button><a class="btn" href="#/entreno">Seguir entrenando</a></div>
+    <div style="margin-top:16px"><button class="btn negro" data-act="guardarEntreno">Guardar entreno</button><a class="btn" href="#/entreno">Seguir entrenando</a>
+      <button class="btn peligro" data-act="descartarConfirmado">Descartar entreno (no se guarda)</button>
+      <p class="apagado chico" style="margin-top:6px">Descartar borra este entreno y sus series: no queda nada en el cuaderno.</p></div>
   </main>`);
 }
 
@@ -435,6 +459,7 @@ const acciones = {
         marca: marca || null, fecha: new Date().toISOString(),
       });
       w.descansoFin = Date.now() + (w.descanso || 90) * 1000;
+      if (w.borr && w.borr[ex.id]) delete w.borr[ex.id][n]; // lo escrito en esa fila ya está guardado
       await DB.put('workouts', w);
       S.destello = n;
       toast(`Serie ${n} guardada`, 1400);
@@ -445,7 +470,25 @@ const acciones = {
   async masSerie() {
     const w = S.wActual;
     const ex = S.porId.get(w.ejercicios[w.idx]);
-    S.filasExtra[`${w.id}-${ex.id}`] = S.filasVisibles + 1;
+    w.filas = { ...(w.filas || {}), [ex.id]: S.filasVisibles + 1 };
+    await DB.put('workouts', w);
+    await entreno();
+  },
+
+  async borrarSerie(el) {
+    const w = S.wActual;
+    const ex = S.porId.get(w.ejercicios[w.idx]);
+    const n = Number(el.dataset.n);
+    const filas = (w.filas || {})[ex.id] ?? S.filasVisibles;
+    if (filas <= 1) return toast('Tiene que quedar al menos una serie');
+    const delEjercicio = (await DB.porIndice('sets', 'workout', w.id)).filter((x) => x.exercise_id === ex.id);
+    const { borrar, cambiar } = renumerarTrasBorrar(delEjercicio, n);
+    for (const id of borrar) await DB.del('sets', id);
+    for (const c of cambiar) await DB.put('sets', { ...delEjercicio.find((x) => x.id === c.id), num_serie: c.num_serie });
+    w.filas = { ...(w.filas || {}), [ex.id]: filas - 1 };
+    w.borr = { ...(w.borr || {}), [ex.id]: desplazarBorrador((w.borr || {})[ex.id], n) };
+    await DB.put('workouts', w);
+    toast(`Serie ${n} borrada`, 1400);
     await entreno();
   },
 
@@ -638,6 +681,17 @@ const acciones = {
     ir('#/cuaderno');
   },
 
+  async descartarConfirmado() {
+    const w = await entrenoEnCurso();
+    if (!w) return ir('#/');
+    const n = (await DB.porIndice('sets', 'workout', w.id)).length;
+    if (!confirm(`¿Descartar este entreno? Se borrarán sus ${n} series y no se guardará nada.`)) return;
+    await DB.borrarEntreno(w.id);
+    S.wActual = null; S.form = null; S.formW = null;
+    toast('Entreno descartado');
+    ir('#/');
+  },
+
   async descartar() {
     const w = await entrenoEnCurso();
     if (w) await DB.borrarEntreno(w.id);
@@ -740,6 +794,56 @@ const cambios = {
     await terminar();
   },
 };
+
+/** Guarda lo que escribes en una fila aún sin confirmar, para que no se pierda al guardar otra serie. */
+export function registrarEscritura(campo) {
+  const w = S.wActual;
+  if (!w || !campo.closest || !campo.dataset || !campo.dataset.campo) return;
+  const fila = campo.closest('.fila');
+  const ex = S.porId.get(w.ejercicios[w.idx]);
+  if (!fila || !ex) return;
+  const n = Number(fila.dataset.n);
+  w.borr = w.borr || {};
+  w.borr[ex.id] = w.borr[ex.id] || {};
+  w.borr[ex.id][n] = { ...(w.borr[ex.id][n] || {}), [campo.dataset.campo]: campo.value };
+}
+
+export function persistirBorrador() {
+  return S.wActual ? DB.put('workouts', S.wActual) : undefined;
+}
+
+/**
+ * Gesto de arrastre en la pantalla de series:
+ * - izquierda sobre una serie (también sobre sus cuadros de peso y repeticiones): enseña el botón rojo de borrar; derecha: lo esconde.
+ * - izquierda/derecha en el resto de la pantalla: siguiente / anterior ejercicio.
+ */
+export async function procesarGesto({ x0, y0, x1, y1, objetivo }) {
+  if (!location.hash.startsWith('#/entreno')) return false;
+  const dir = clasificarGesto(x1 - x0, y1 - y0, x0);
+  if (!dir) return false;
+  const cerca = (sel) => (objetivo && objetivo.closest ? objetivo.closest(sel) : null);
+  if (cerca('.tiles, textarea, select, #modal, .drawer')) return false;
+  const fila = cerca('.fila-wrap');
+  if (cerca('input') && !fila) return false; // un cuadro de texto suelto: no es un gesto
+  const abiertas = document.querySelectorAll('.fila-wrap.abierta');
+  if (dir === 'izquierda' && fila) {
+    abiertas.forEach((f) => f.classList.remove('abierta'));
+    fila.classList.add('abierta');
+    return true;
+  }
+  if (dir === 'derecha' && abiertas.length) {
+    abiertas.forEach((f) => f.classList.remove('abierta'));
+    return true;
+  }
+  const w = S.wActual;
+  if (!w) return false;
+  const nuevo = w.idx + (dir === 'izquierda' ? 1 : -1);
+  if (nuevo < 0 || nuevo >= w.ejercicios.length) return false;
+  w.idx = nuevo;
+  await DB.put('workouts', w);
+  await entreno();
+  return true;
+}
 
 export const rutas = { inicio, entreno, biblioteca, terminar, rutina };
 export { acciones, cambios, refrescarBiblioteca };

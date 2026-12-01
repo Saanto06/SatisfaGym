@@ -302,3 +302,53 @@ export function mejoraPeriodo(sets, entrenosPorId, dias = 30, ahora = new Date()
   }
   return cambios.length ? cambios.reduce((t, c) => t + c, 0) / cambios.length : null;
 }
+
+// ---- Series, estados y gestos (versión 0.4.0) ------------------------------------------
+
+/**
+ * Estado de un ejercicio dentro del entreno según sus series guardadas:
+ * "falta" (ninguna), "parcial" (algunas) o "hecho" (todas las filas guardadas).
+ */
+export function estadoEjercicio(hechas, filas) {
+  if (!hechas) return 'falta';
+  return filas > 0 && hechas >= filas ? 'hecho' : 'parcial';
+}
+
+/** Filas que se muestran la primera vez que se abre un ejercicio. */
+export function filasPorDefecto(longitudAnterior, maxHecha) {
+  return Math.max(3, longitudAnterior, maxHecha);
+}
+
+/** Al borrar la fila n: ids de series a borrar y series posteriores que bajan un número. */
+export function renumerarTrasBorrar(sets, n) {
+  return {
+    borrar: sets.filter((s) => s.num_serie === n).map((s) => s.id),
+    cambiar: sets.filter((s) => s.num_serie > n).map((s) => ({ id: s.id, num_serie: s.num_serie - 1 })),
+  };
+}
+
+/** Lo escrito sin guardar ({ n: { peso, reps } }) también se desplaza al borrar la fila n. */
+export function desplazarBorrador(borrador, n) {
+  const nuevo = {};
+  for (const [k, v] of Object.entries(borrador || {})) {
+    const i = Number(k);
+    if (i < n) nuevo[i] = v;
+    else if (i > n) nuevo[i - 1] = v;
+  }
+  return nuevo;
+}
+
+/** true si el entreno lleva más de "horas" horas en marcha (para avisar de que sigue abierto). */
+export function esEntrenoLargo(inicioIso, ahora = Date.now(), horas = 3) {
+  return ahora - new Date(inicioIso).getTime() >= horas * 3600 * 1000;
+}
+
+/**
+ * Interpreta un arrastre del dedo: 'izquierda', 'derecha' o null.
+ * Tiene que ser sobre todo horizontal y de al menos 70 px; se ignora el borde izquierdo (gesto de atrás del sistema).
+ */
+export function clasificarGesto(dx, dy, inicioX = 100) {
+  if (Math.abs(dx) < 70 || Math.abs(dy) > 60 || Math.abs(dx) < 1.5 * Math.abs(dy)) return null;
+  if (dx > 0 && inicioX < 20) return null;
+  return dx < 0 ? 'izquierda' : 'derecha';
+}

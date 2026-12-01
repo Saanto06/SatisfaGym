@@ -1,4 +1,4 @@
-# SatisfaGym: guía de desarrollo
+# NotesGym: guía de desarrollo
 
 Aplicación web instalable (PWA) sin dependencias ni paso de compilación: HTML, CSS y JavaScript con módulos.
 Los datos se guardan en IndexedDB, en el navegador del móvil.
@@ -16,6 +16,7 @@ js/logic.js                               Cálculos puros (se prueban solos)
 js/db.js                                  Base de datos (IndexedDB) y migraciones
 js/ejercicios.js                          Catálogo de ejercicios y renombres
 js/fotos.js, js/pdf.js, js/sonido.js      Fotos cifradas, PDF y ping
+PROMPT_GEMINI.md                          Prompt para generar las imágenes de los ejercicios
 img/ejercicios/                           Imágenes de los ejercicios
 tests/                                    Pruebas automáticas
 ejercicios.csv, ejercicios_para_imagenes.md   Lista de ejercicios y guía para las imágenes
@@ -62,9 +63,9 @@ git status
 git diff
 python -m http.server 8000      # probar en local
 git add .
-git commit -m "v0.3.0: resumen del cambio"
+git commit -m "v0.4.0: resumen del cambio"
 git push
-git tag v0.3.0
+git tag v0.4.0
 git push --tags
 ```
 Mira la pestaña Actions del repositorio hasta que termine el despliegue. En el móvil saldrá «Hay una versión nueva».

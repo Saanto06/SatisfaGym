@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.4.0 (Beta 4)
+- La app pasa a llamarse NotesGym.
+- Mis datos: la configuración es ahora un panel lateral derecho (botón de tres rayas; se cierra con la X, tocando fuera o arrastrando a la derecha).
+- Aviso del entreno en curso en el resto de pantallas, con el nombre y el tiempo en marcha. Pasadas 3 horas, pregunta si sigue en marcha y ofrece terminar.
+- Series: se borran arrastrando la fila a la izquierda (botón rojo) y las siguientes se renumeran. El número de filas de cada ejercicio se conserva.
+- Lo que escribes en las series sin confirmar ya no se pisa al guardar otra serie; el peso solo se sugiere si no hay nada escrito.
+- Un ejercicio solo se marca como hecho con todas sus series guardadas; si faltan, sale como parcial (por ejemplo, 2/3).
+- Cambiar de ejercicio arrastrando la pantalla a derecha o izquierda (además de la barra inferior y las flechas).
+- Terminar entreno: botón «Descartar entreno (no se guarda)» siempre disponible, con confirmación.
+- Nuevo: PROMPT_GEMINI.md para generar las imágenes de los ejercicios.
+
 ## 0.3.0 (Beta 3)
 - Nombre de la app: SatisfaGym.
 - Mis datos: pantalla principal con datos generales editables (nombre, edad, altura, peso actual, objetivo) y progreso;

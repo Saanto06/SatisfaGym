@@ -97,8 +97,8 @@ globalThis.indexedDB = {
 const els = {}; const oyentes = {}; const oyentesVentana = {};
 const stub = (id) => (els[id] ??= { id, innerHTML: '', textContent: '', hidden: false, value: '', checked: false, scrollLeft: 0, clientWidth: 300,
   classList: { add() {}, remove() {}, toggle() {} }, querySelector: () => null, querySelectorAll: () => [], setAttribute() {}, click() {}, onclick: null });
-globalThis.document = { getElementById: stub, addEventListener: (t, f) => (oyentes[t] ||= []).push(f), querySelectorAll: () => [],
-  createElement: () => ({ click() {}, remove() {}, setAttribute() {} }), body: { appendChild() {} } };
+globalThis.document = { getElementById: stub, addEventListener: (t, f) => (oyentes[t] ||= []).push(f), querySelectorAll: () => [], querySelector: () => null,
+  createElement: () => ({ click() {}, remove() {}, setAttribute() {} }), body: { appendChild() {}, classList: { add() {}, remove() {}, toggle() {} } } };
 const audio = { contextos: 0, tonos: 0 };
 class AudioFalso {
   constructor() { audio.contextos += 1; this.state = 'running'; this.destination = {}; this.currentTime = 0; }
@@ -150,7 +150,7 @@ assert.equal((await DB.getAll('workouts')).length, 1);
 assert.equal((await DB.getAll('exercises')).length, EJERCICIOS.length, 'hay ejercicios duplicados tras renombrar');
 assert.equal((await DB.get('exercises', 999)).nombre, 'Press de pecho en máquina (horizontal)');
 assert.equal((await DB.porIndice('sets', 'exercise', 999)).length, 1); // el historial sigue ahí
-assert.match(html(), /SatisfaGym/);
+assert.match(html(), /NotesGym/);
 assert.match(html(), /Compárate contigo mismo/);
 assert.match(html(), /Rutina rápida/);
 assert.match(html(), /Aún no tienes rutinas/);
@@ -190,6 +190,33 @@ tonos = audio.tonos;
 await clic('serie', { n: '2' }, [{ value: '60' }, { value: '' }]);
 assert.match(els.toast.textContent, /repeticiones/);
 assert.equal(audio.tonos, tonos, 'no debe sonar si la serie no es válida');
+
+// 3b. Aviso del entreno en curso en el resto de pantallas
+assert.equal(els['banner-entreno'].hidden, true); // dentro del entreno no se muestra
+await ir('#/');
+assert.equal(els['banner-entreno'].hidden, false);
+assert.match(els['banner-entreno'].innerHTML, /Entreno en curso/);
+assert.match(els['banner-entreno'].innerHTML, /Pecho y tríceps/);
+assert.match(els['banner-entreno'].innerHTML, /\d\d:\d\d/);
+assert.doesNotMatch(els['banner-entreno'].innerHTML, /¿Sigue en marcha\?/);
+await ir('#/cuaderno');
+assert.equal(els['banner-entreno'].hidden, false);
+await ir('#/datos');
+assert.equal(els['banner-entreno'].hidden, false);
+{
+  const w = (await DB.getAll('workouts')).find((x) => !x.fin);
+  const original = w.inicio;
+  w.inicio = new Date(Date.now() - 4 * 3600 * 1000).toISOString(); // lleva 4 horas abierto
+  await DB.put('workouts', w);
+  await ir('#/');
+  assert.match(els['banner-entreno'].innerHTML, /¿Sigue en marcha\?/);
+  assert.match(els['banner-entreno'].innerHTML, /banner-terminar/);
+  assert.match(els['banner-entreno'].innerHTML, /[34]:\d\d:\d\d/);
+  w.inicio = original;
+  await DB.put('workouts', w);
+  await ir('#/entreno');
+  assert.equal(els['banner-entreno'].hidden, true);
+}
 
 // 4. Cambiar un ejercicio de la rutina: se pregunta dónde guardarlo
 await clic('ir', { i: '1' });
@@ -245,7 +272,84 @@ await clic('empezarRutina', { id: String(idRutina) });
 assert.match(html(), /Para la próxima vez:<\/b> Subir a 62,5/);
 assert.match(html(), /Sugerencia de hoy: 60 kg × 9/);
 assert.match(html(), /60 × 8/); // columna Anterior
+const campoEl = (n, campo, value) => ({ value, dataset: { campo }, closest: (sel) => (sel === '.fila' ? { dataset: { n: String(n) } } : null) });
+for (const f of oyentes.input) { f({ target: campoEl(2, 'peso', '55') }); f({ target: campoEl(2, 'reps', '9') }); f({ target: campoEl(3, 'peso', '50') }); }
+for (const f of oyentes.change) f({ target: campoEl(3, 'peso', '50') }); // al salir del campo se guarda en la base de datos
+await esperar(100);
+assert.equal((await DB.getAll('workouts')).find((w) => !w.fin).borr[idMaq][2].peso, '55');
 await clic('serie', { n: '1' }, [{ value: '62,5' }, { value: '8' }]);
+assert.match(html(), /data-n="2"[\s\S]*?value="55"/); // lo que escribiste se queda
+assert.match(html(), /data-n="3"[\s\S]*?value="50"/);
+assert.doesNotMatch(html(), /data-n="3"[\s\S]{0,400}value="62,5"/); // no se pisa con el peso de la serie guardada
+
+// Un ejercicio con series a medias no se marca como hecho
+await clic('ir', { i: '1' });
+assert.match(html(), /class="tile parcial"/);
+assert.match(html(), />1\/3<\/span>/);
+assert.match(html(), /0 hechos/);
+await clic('ir', { i: '0' });
+await clic('serie', { n: '2' }, [{ value: '55' }, { value: '9' }]);
+await clic('serie', { n: '3' }, [{ value: '50' }, { value: '10' }]);
+await clic('ir', { i: '1' });
+assert.match(html(), /class="tile hecho"/);
+assert.match(html(), /1 hecho/);
+
+// Borrar una serie: las siguientes se renumeran
+await clic('ir', { i: '0' });
+await clic('borrarSerie', { n: '2' });
+assert.doesNotMatch(html(), /data-n="3"/);
+assert.match(els.toast.textContent, /Serie 2 borrada/);
+{
+  const actual = (await DB.getAll('workouts')).find((w) => !w.fin);
+  const delEj = (await DB.porIndice('sets', 'workout', actual.id)).filter((x) => x.exercise_id === idMaq).sort((a, b) => a.num_serie - b.num_serie);
+  assert.deepEqual(delEj.map((x) => x.num_serie), [1, 2]);
+  assert.equal(delEj[1].peso, 50); // la antigua serie 3 es ahora la 2
+}
+await clic('masSerie');
+assert.match(html(), /data-n="3"/);
+
+// Gestos: arrastrar para cambiar de ejercicio y enseñar "borrar"
+const entrenoMod = await import('../js/entreno.js');
+const idxActual = async () => (await DB.getAll('workouts')).find((w) => !w.fin).idx;
+const fila = { classList: { puestas: [], add(c) { this.puestas.push(c); }, remove() {} } };
+const sobreFila = { closest: (sel) => (sel === '.fila-wrap' ? fila : null) };
+const nada = { closest: () => null };
+assert.equal(await entrenoMod.procesarGesto({ x0: 300, y0: 400, x1: 150, y1: 410, objetivo: sobreFila }), true);
+assert.deepEqual(fila.classList.puestas, ['abierta']);
+assert.equal(await idxActual(), 0); // arrastrar sobre una serie no cambia de ejercicio
+{ // empezando sobre un cuadro de peso o repeticiones de la serie, también enseña "borrar"
+  const f2 = { classList: { puestas: [], add(c) { this.puestas.push(c); }, remove() {} } };
+  const sobreInputDeFila = { closest: (sel) => (sel === 'input' ? {} : sel === '.fila-wrap' ? f2 : null) };
+  assert.equal(await entrenoMod.procesarGesto({ x0: 300, y0: 400, x1: 150, y1: 405, objetivo: sobreInputDeFila }), true);
+  assert.deepEqual(f2.classList.puestas, ['abierta']);
+  assert.equal(await idxActual(), 0);
+  // un cuadro de texto suelto (fuera de las series) no cuenta como gesto
+  assert.equal(await entrenoMod.procesarGesto({ x0: 300, y0: 400, x1: 150, y1: 405, objetivo: { closest: (sel) => (sel === 'input' ? {} : null) } }), false);
+}
+assert.equal(await entrenoMod.procesarGesto({ x0: 300, y0: 100, x1: 150, y1: 105, objetivo: nada }), true);
+assert.equal(await idxActual(), 1);
+assert.equal(await entrenoMod.procesarGesto({ x0: 300, y0: 100, x1: 150, y1: 105, objetivo: nada }), false); // no hay más ejercicios
+assert.equal(await entrenoMod.procesarGesto({ x0: 100, y0: 100, x1: 250, y1: 105, objetivo: nada }), true);
+assert.equal(await idxActual(), 0);
+assert.equal(await entrenoMod.procesarGesto({ x0: 300, y0: 100, x1: 150, y1: 105, objetivo: { closest: (sel) => (sel.includes('.tiles') ? {} : null) } }), false);
+assert.equal(await entrenoMod.procesarGesto({ x0: 300, y0: 100, x1: 290, y1: 105, objetivo: nada }), false); // muy corto
+assert.equal(await entrenoMod.procesarGesto({ x0: 300, y0: 100, x1: 150, y1: 300, objetivo: nada }), false); // vertical
+{
+  const cerradas = [];
+  const abierta = { classList: { remove: (c) => cerradas.push(c), add() {} } };
+  const original = document.querySelectorAll;
+  document.querySelectorAll = () => [abierta];
+  assert.equal(await entrenoMod.procesarGesto({ x0: 100, y0: 100, x1: 250, y1: 100, objetivo: nada }), true);
+  document.querySelectorAll = original;
+  assert.deepEqual(cerradas, ['abierta']); // a la derecha con una serie abierta: la cierra
+  assert.equal(await idxActual(), 0);
+}
+oyentes.touchstart[0]({ changedTouches: [{ clientX: 300, clientY: 100 }], target: nada }); // los eventos táctiles llegan hasta ahí
+oyentes.touchend[0]({ changedTouches: [{ clientX: 150, clientY: 105 }] });
+await esperar(200);
+assert.equal(await idxActual(), 1);
+await clic('ir', { i: '0' });
+
 await ir('#/terminar');
 await clic('guardarEntreno');
 
@@ -288,6 +392,20 @@ assert.match(html(), /Descartar entreno/);
 await clic('descartar');
 assert.equal((await DB.getAll('workouts')).filter((w) => !w.fin).length, 0);
 
+// 8b. Descartar un entreno con series: no se guarda nada
+await ir('#/');
+await clic('empezar');
+await ir('#/biblioteca/anadir');
+await clic('elegir', { id: String(idPress) });
+await clic('serie', { n: '1' }, [{ value: '50' }, { value: '10' }]);
+const terminadosAntes = (await DB.getAll('workouts')).filter((w) => w.fin).length;
+await ir('#/terminar');
+assert.match(html(), /Descartar entreno \(no se guarda\)/);
+await clic('descartarConfirmado');
+assert.equal((await DB.getAll('workouts')).filter((w) => !w.fin).length, 0);
+assert.equal((await DB.getAll('workouts')).filter((w) => w.fin).length, terminadosAntes);
+assert.match(els.toast.textContent, /descartado/);
+
 // 9. Cuaderno por ejercicio: gráfica, comparación, recomendación y comparar semanas
 await ir('#/cuaderno/ejercicios');
 assert.match(html(), /Press inclinado con barra/);
@@ -327,13 +445,25 @@ assert.match(html(), /Mejora de fuerza \(30 días\)/);
 assert.match(html(), /▲ \+\d,\d %/);
 assert.match(html(), /Tus datos son privados/);
 assert.match(html(), /aria-expanded="false"/);
-assert.match(html(), /id="menu-datos" class="menu" hidden/);
+assert.doesNotMatch(html(), /class="drawer abierto"/);
 await clic('menuDatos');
 assert.match(html(), /aria-expanded="true"/);
-assert.doesNotMatch(html(), /id="menu-datos" class="menu" hidden/);
+assert.match(html(), /class="drawer abierto"/); // panel lateral derecho
+assert.match(html(), /class="drawer-fondo"/);
 for (const texto of ['Medidas', 'Fotos privadas', 'Descargar mis datos', 'Copia de seguridad', 'Ajustes', 'Privacidad', 'Cuenta y amigos', 'Borrar todos mis datos', 'menu-privacidad']) {
-  assert.ok(html().includes(texto), `falta "${texto}" en el desplegable`);
+  assert.ok(html().includes(texto), `falta "${texto}" en el panel de configuración`);
 }
+{ // arrastrar el panel hacia la derecha lo cierra
+  const original = document.querySelector;
+  document.querySelector = (sel) => (sel === '.drawer.abierto' ? {} : null);
+  oyentes.touchstart[0]({ changedTouches: [{ clientX: 100, clientY: 300 }], target: { closest: () => null } });
+  oyentes.touchend[0]({ changedTouches: [{ clientX: 260, clientY: 305 }] });
+  await esperar(150);
+  document.querySelector = original;
+  assert.doesNotMatch(html(), /class="drawer abierto"/);
+}
+await clic('menuDatos'); // y se vuelve a abrir
+assert.match(html(), /class="drawer abierto"/);
 
 await ir('#/datos/editar');
 stub('d-nom').value = 'Ana'; stub('d-nac').value = '2000-05-01'; stub('d-alt').value = '178'; stub('d-obj').value = 'Ganar músculo';
@@ -346,7 +476,7 @@ assert.match(html(), /<h2>Ana<\/h2>/);
 assert.match(html(), /\d\d años/);
 assert.match(html(), /178 cm/);
 assert.match(html(), /Ganar músculo/);
-assert.doesNotMatch(html(), /id="menu-datos" class="menu" hidden/); // tras editar, el desplegable sigue abierto
+assert.match(html(), /class="drawer abierto"/); // tras editar, el panel de configuración sigue abierto
 await ir('#/');
 assert.match(html(), /Hola, Ana/);
 
@@ -414,14 +544,14 @@ compartido = null;
 await clic('pdf');
 assert.ok(compartido, 'no se generó el PDF');
 assert.equal(compartido.type, 'application/pdf');
-assert.match(compartido.name, /^satisfagym-datos-/);
+assert.match(compartido.name, /^notesgym-datos-/);
 writeFileSync('/tmp/gym-smoke.pdf', Buffer.from(await compartido.arrayBuffer()));
 
 // 11. Copia de seguridad: exportar -> vaciar -> importar
 await ir('#/datos/copia');
 compartido = null;
 await clic('exportar');
-assert.match(compartido.name, /^satisfagym-copia-/);
+assert.match(compartido.name, /^notesgym-copia-/);
 const copia = JSON.parse(await compartido.text());
 assert.equal(copia.formato, 'gym-copia');
 assert.ok(copia.routines.length === 2 && copia.measures.length === 2);

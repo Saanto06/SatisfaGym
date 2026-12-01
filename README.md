@@ -1,12 +1,12 @@
-# SatisfaGym
+# NotesGym
 
 **Compárate contigo mismo.**
 
-SatisfaGym es una app de entrenamiento para el móvil, hecha para una sola cosa: registrar tus series en el gimnasio sin
+NotesGym es una app de entrenamiento para el móvil, hecha para una sola cosa: registrar tus series en el gimnasio sin
 complicaciones y ver cómo mejoras respecto a ti mismo. Sin rankings, sin comparar cuerpos, sin cuentas obligatorias.
 Se abre desde el navegador, se instala en la pantalla de inicio como una app y funciona sin conexión.
 
-> **Versión 0.3.0 · Beta 3.** Todo lo que ves aquí está en pruebas. Puede tener errores y cambiar entre versiones.
+> **Versión 0.4.0 · Beta 4.** Todo lo que ves aquí está en pruebas. Puede tener errores y cambiar entre versiones.
 
 ---
 
@@ -15,8 +15,8 @@ Se abre desde el navegador, se instala en la pantalla de inicio como una app y f
 1. **Entrenar.** Eliges una rutina guardada o empiezas una rutina rápida y vas añadiendo ejercicios sobre la marcha.
 2. **Registrar series.** Una tabla clara: serie, lo que hiciste la última vez, peso y repeticiones. Al guardar cada serie suena
    un ping, la fila destella en verde y empieza la cuenta atrás del descanso.
-3. **Moverte entre ejercicios.** Una barra inferior muestra todos los ejercicios del entreno (hecho, ahora, falta) con su imagen.
-   Los tocas o usas las flechas, sin tener que deslizar.
+3. **Moverte entre ejercicios.** Arrastras la pantalla a derecha o izquierda, tocas la barra inferior (hecho, parcial, ahora, falta,
+   con la imagen de cada ejercicio) o usas las flechas.
 4. **Terminar.** Anotas cómo te sentiste, si tuviste molestias, algo a tener en cuenta y qué hacer la próxima vez. Puedes añadir
    fotos y vídeos del día y guardar el entreno como rutina nueva.
 5. **Compararte.** El cuaderno te enseña si vas mejor o peor que la última vez, semana a semana.
@@ -33,6 +33,12 @@ Se abre desde el navegador, se instala en la pantalla de inicio como una app y f
 - **El peso se anota como corresponde:** kg por mancuerna, kg totales en barra, kg o placas en máquina, lastre en peso corporal.
 - **Marca de la máquina (opcional):** porque cada máquina pesa distinto.
 - **Tiempo del entreno y descanso** con cuenta atrás (+30 s, saltar) y aviso sonoro al terminar.
+- **Series a tu medida:** añade series y bórralas arrastrando la fila hacia la izquierda. Lo que escribes en las series siguientes se
+  respeta; la app solo sugiere el peso si no hay nada escrito.
+- **Un ejercicio solo se marca como hecho cuando tiene todas sus series guardadas.** Si faltan, aparece como parcial (por ejemplo, 2/3).
+- **Aviso de entreno en curso:** si sales de la pantalla del entreno, un aviso grande arriba te muestra el nombre y el tiempo, y te lleva
+  de vuelta con un toque. Si pasan más de 3 horas, te pregunta si sigue en marcha.
+- **Descartar:** al terminar puedes guardar el entreno o descartarlo sin que quede nada en el cuaderno.
 
 ### Biblioteca de ejercicios
 - **268 ejercicios** con consejos técnicos y todas las variantes: barra, mancuernas, máquina, polea, Smith y peso corporal;
@@ -48,8 +54,9 @@ Se abre desde el navegador, se instala en la pantalla de inicio como una app y f
 
 ### Mis datos
 - **Pantalla principal:** tus datos generales (nombre, edad, altura, peso actual y objetivo), editables, y tu progreso del mes.
-- **Configuración (desplegable):** medidas con historial, fotos privadas, descargar tus datos en PDF, copia de seguridad,
-  ajustes (sonido, descanso y protección), privacidad, cuenta y amigos, y borrar todos tus datos.
+- **Configuración (panel lateral derecho):** se abre con el botón de las tres rayas y se cierra arrastrándolo a la derecha. Dentro: medidas
+  con historial, fotos privadas, descargar tus datos en PDF, copia de seguridad, ajustes (sonido, descanso y protección), privacidad,
+  cuenta y amigos, y borrar todos tus datos.
 
 ## Privacidad
 
@@ -60,8 +67,18 @@ Se abre desde el navegador, se instala en la pantalla de inicio como una app y f
 
 ## Versiones
 
-### Beta 3 · v0.3.0 (actual)
-- Nace el nombre **SatisfaGym**.
+### Beta 4 · v0.4.0 (actual)
+- La app pasa a llamarse **NotesGym**.
+- **Configuración como panel lateral derecho** en Mis datos.
+- **Aviso del entreno en curso** en todas las pantallas, con el nombre y el tiempo; avisa si llevas más de 3 horas.
+- **Borrar series** arrastrando la fila a la izquierda y botón rojo de borrar.
+- **Cambiar de ejercicio arrastrando** la pantalla a derecha o izquierda.
+- **Lo que escribes se respeta:** guardar una serie ya no cambia los pesos de las series siguientes.
+- **Ejercicios parciales:** no se marcan como hechos hasta tener todas sus series.
+- **Descartar entreno** disponible siempre al terminar.
+
+### Beta 3 · v0.3.0
+- Nace el nombre provisional **SatisfaGym** (después, NotesGym).
 - **Mis datos** con pantalla principal y desplegable de configuración; el aviso de privacidad también dentro del desplegable.
 - **Catálogo ampliado a 268 ejercicios** con todas las variantes (press de pecho en máquina horizontal, inclinado y declinado;
   press militar con barra y mancuernas; curl predicador con barra, mancuerna, máquina y polea…). 26 ejercicios cambian de nombre

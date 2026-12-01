@@ -96,7 +96,7 @@ import { SENSACIONES, fmtNum, fmtFechaLarga, edad } from './logic.js';
 /** Construye los bloques de texto del PDF "Mis datos de entrenamiento" (sin fotos). */
 export function informeBloques({ perfil, medidas, entrenos, sets, porId }) {
   const b = [];
-  b.push({ t: 'SatisfaGym - Mis datos de entrenamiento', tam: 20, negrita: true });
+  b.push({ t: 'NotesGym - Mis datos de entrenamiento', tam: 20, negrita: true });
   b.push({ t: `Generado el ${fmtFechaLarga(new Date().toISOString())}`, tam: 10 });
 
   b.push({ t: 'Datos generales', tam: 14, negrita: true, antes: 16 });

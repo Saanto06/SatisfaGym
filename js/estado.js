@@ -2,8 +2,8 @@
 import * as DB from './db.js';
 import { escapar, fmtNum } from './logic.js';
 
-export const APP = 'SatisfaGym';
-export const VERSION = '0.3.0'; // cambia también VERSION en sw.js al publicar una versión nueva
+export const APP = 'NotesGym';
+export const VERSION = '0.4.0'; // cambia también VERSION en sw.js al publicar una versión nueva
 export const SIETE_DIAS = 7 * 24 * 3600 * 1000;
 export const esc = escapar;
 export const $ = (id) => document.getElementById(id);
@@ -25,7 +25,8 @@ export const S = {
   temporizador: null,
   swNuevo: null,
   filasVisibles: 3,
-  filasExtra: {},
+  bannerInicio: null,       // hora de inicio del entreno que muestra el aviso superior
+  bannerLargo: false,       // el aviso ya está en modo "llevas más de 3 horas"
   route: null,
   cierreModal: null,        // cierra la ventana abierta (la usa el router)
 };

@@ -1,4 +1,4 @@
-# Ejercicios para generar las imágenes de SatisfaGym
+# Ejercicios para generar las imágenes de NotesGym
 
 Total: 268 ejercicios. Guarda cada imagen en `img/ejercicios/` con el nombre de la columna **Archivo** (PNG cuadrado, por ejemplo 512×512). La app las usa sola: si falta una, muestra un icono.
 

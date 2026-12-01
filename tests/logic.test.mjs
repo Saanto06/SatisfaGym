@@ -4,6 +4,7 @@ import {
   epley, mejorRM, fmtNum, parseNum, mmss, tiempo, fmtFecha, pct, fmtPct, tipoPeso, norm, escapar,
   hace, edad, sesionesDeEjercicio, cambioSesion, recomendacion, filtrarPorRango, puntosGrafica, fmtFechaLarga, ordenarAlternativas,
   coincide, sugerencia, rangoPeriodo, resumenPeriodo, compararPeriodos, mejoraPeriodo,
+  estadoEjercicio, filasPorDefecto, renumerarTrasBorrar, desplazarBorrador, esEntrenoLargo, clasificarGesto,
 } from '../js/logic.js';
 import { EJERCICIOS, RENOMBRES } from '../js/ejercicios.js';
 
@@ -130,6 +131,33 @@ assert.equal(cmp.mediaRM.toFixed(1), '4.2');
 const hoyMej = new Date('2026-11-26T12:00:00');
 assert.equal(mejoraPeriodo(setsC, ents, 30, hoyMej).toFixed(1), '0.0'); // 60x8 -> 60x8 (primera y última sesión)
 assert.equal(mejoraPeriodo([setsC[0]], ents, 30, hoyMej), null);
+
+// ---- Series, estados y gestos ----
+assert.equal(estadoEjercicio(0, 3), 'falta');
+assert.equal(estadoEjercicio(1, 3), 'parcial');
+assert.equal(estadoEjercicio(2, 3), 'parcial');
+assert.equal(estadoEjercicio(3, 3), 'hecho');
+assert.equal(estadoEjercicio(4, 3), 'hecho');
+assert.equal(filasPorDefecto(0, 0), 3);
+assert.equal(filasPorDefecto(5, 2), 5);
+assert.equal(filasPorDefecto(2, 6), 6);
+const seriesDe = [{ id: 10, num_serie: 1 }, { id: 11, num_serie: 2 }, { id: 12, num_serie: 3 }];
+assert.deepEqual(renumerarTrasBorrar(seriesDe, 2), { borrar: [11], cambiar: [{ id: 12, num_serie: 2 }] });
+assert.deepEqual(renumerarTrasBorrar(seriesDe, 3), { borrar: [12], cambiar: [] });
+assert.deepEqual(renumerarTrasBorrar(seriesDe, 5), { borrar: [], cambiar: [] });
+assert.deepEqual(desplazarBorrador({ 1: { peso: '60' }, 2: { peso: '55' }, 3: { peso: '50' } }, 2), { 1: { peso: '60' }, 2: { peso: '50' } });
+assert.deepEqual(desplazarBorrador(undefined, 1), {});
+const ahoraMs = new Date('2026-11-26T20:00:00').getTime();
+assert.equal(esEntrenoLargo('2026-11-26T19:00:00', ahoraMs), false);
+assert.equal(esEntrenoLargo('2026-11-26T16:59:00', ahoraMs), true);
+assert.equal(esEntrenoLargo('2026-11-26T15:00:00', ahoraMs), true); // llevas 5 horas
+assert.equal(clasificarGesto(-120, 10, 300), 'izquierda');
+assert.equal(clasificarGesto(120, -10, 100), 'derecha');
+assert.equal(clasificarGesto(-40, 0, 300), null); // demasiado corto
+assert.equal(clasificarGesto(-120, 90, 300), null); // casi vertical
+assert.equal(clasificarGesto(-100, 70, 300), null);
+assert.equal(clasificarGesto(120, 0, 5), null); // borde izquierdo: gesto de atrás del sistema
+assert.equal(clasificarGesto(-120, 0, 5), 'izquierda');
 
 // Datos de ejercicios
 const nombres = new Set(EJERCICIOS.map((e) => e[0]));
